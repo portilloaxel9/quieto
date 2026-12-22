@@ -543,3 +543,24 @@ h1[tabindex="-1"]:focus { outline: none; }
 }
 @media (prefers-reduced-motion: reduce) { .sky .spark { display: none; } .sky button { transition: none; } }
 .after-help { font-size: 13px; margin-top: -6px; }
+
+/* Inicio vivo y tranquilo. */
+.home-view { position: relative; }
+.motes { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; z-index: 0; }
+.home-view > *:not(.motes) { position: relative; z-index: 1; }
+.soul-touch { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tag-pair { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.moment { color: var(--dim); font-size: 14px; margin: 0; opacity: .85; animation: fadeUp 1.6s ease-out both; }
+.others-now { font-size: 13px; color: var(--dim); }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); filter: blur(3px); } to { opacity: .85; transform: none; filter: none; } }
+
+/* Lo que responde a un toque responde enseguida: los botones se hunden apenas y se iluminan, nada más. */
+button { transition: border-color .4s, color .4s, opacity .6s, box-shadow .4s, transform .18s ease-out; }
+button:active:not(:disabled) { transform: scale(.97); }
+.main:active:not(:disabled) { box-shadow: 0 0 34px -4px rgba(169,184,255,.55); }
+.sp button:active { border-color: var(--luz); }
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled) { transform: none; }
+  .moment { animation: none; }
+}
+.sky .spark.fast { animation-duration: 1.2s; }

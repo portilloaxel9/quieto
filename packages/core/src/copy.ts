@@ -56,6 +56,16 @@ export const HOUSE_NOTES: readonly string[] = [
 
 export const NOTE_MAX_LENGTH = 160;
 
+/** Una línea según la hora, abajo del tagline: acompaña el momento del día sin pedir nada. */
+export function momentLine(hour: number): string {
+  if (hour < 6) return "Es tarde. No hace falta dormirse ya.";
+  if (hour < 12) return "Arrancá despacio. No hay apuro.";
+  if (hour < 19) return "Una pausa en el medio del día.";
+  return "Ya está. Podés bajar.";
+}
+/** Solo cuando hay personas de verdad en Compañía (nunca por las luces de quieto). */
+export const OTHERS_NOW = "Hay otras luces en Compañía ahora.";
+
 /** El acceso a la Ayuda: siempre está, pero discreto (sin botón, sin ícono). */
 export const HELP_LINK = "Pedir ayuda profesional";
 

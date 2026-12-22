@@ -154,7 +154,7 @@ export function App() {
 
   return (
     <main className="app">
-      {screen === "home" && <Home go={go} lit={lit} topics={sit.topics} onNow={() => { setNow(true); go("apagar"); }} />}
+      {screen === "home" && <Home go={go} lit={lit} topics={sit.topics} others={session.isLinked ? c.others.length : 0} onNow={() => { setNow(true); go("apagar"); }} />}
       {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} topics={sit.topics} now={now} />}
       {screen === "soltar" && <Soltar onBack={home} onHelp={help} topics={sit.topics} />}
       {(screen === "compania" || screen === "contar") && !session.isLinked && (

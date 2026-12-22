@@ -69,7 +69,7 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
 
   // Entre las luces de quieto también viaja compañía: una chispa lenta de una a otra, y la que la recibe se enciende.
   // Son luces de quieto acompañándose entre ellas (nunca se presentan como personas).
-  const [spark, setSpark] = useState<{ key: number; x1: number; y1: number; x2: number; y2: number } | null>(null);
+  const [spark, setSpark] = useState<{ key: number; x1: number; y1: number; x2: number; y2: number; fast?: boolean } | null>(null);
   const [glow, setGlow] = useState<number | null>(null);
   const lightsRef = useRef(lights);
   lightsRef.current = lights;
@@ -155,10 +155,19 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
   // La nota que se ve se queda fija mientras se apaga; la nueva llega con la luciérnaga.
   const next = () => { setShown(current); const i = idx + 1; setIdx(i); land(notes[i % notes.length]!); };
 
+  // Tu compañía se ve viajar: una chispa sale de tu luz y llega a la que tocaste.
+  const sparkTo = (seed: number) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const me = lights.find((l) => l.isMe), to = lights.find((l) => l.seed === seed);
+    if (!me || !to) return;
+    setSpark({ key: Date.now(), x1: 6 + me.x * 86, y1: 8 + me.y * 78, x2: 6 + to.x * 86, y2: 8 + to.y * 78, fast: true });
+    window.setTimeout(() => setSpark(null), 1300);
+  };
   const tap = (seed: number) => {
     if (seed === c.mySeed) return toast("Esta es tu luz");
     if (Date.now() - lastSent.current < 4000) return toast("Ya le llegó tu compañía");
     lastSent.current = Date.now();
+    sparkTo(seed);
     if (seed === caller) { setLit(seed); setTimeout(() => setLit(null), 2200); return onGiveBack(seed); }
     if (isHouseLight(seed)) {
       // Una luz de quieto siempre te devuelve la luz, un ratito después.
@@ -214,7 +223,7 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
           </span>
         ))}
         {spark && (
-          <span key={spark.key} className="spark" aria-hidden="true"
+          <span key={spark.key} className={"spark" + (spark.fast ? " fast" : "")} aria-hidden="true"
             style={{ ["--x1" as string]: `${spark.x1}%`, ["--y1" as string]: `${spark.y1}%`, ["--x2" as string]: `${spark.x2}%`, ["--y2" as string]: `${spark.y2}%` }} />
         )}
       </div>
