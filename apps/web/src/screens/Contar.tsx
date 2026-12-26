@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LEGAL_LINKS, MAX_TOPICS, SOURCE, TOPICS, UI, WELCOME, type TopicId } from "@quieto/core";
+import { LEGAL_LINKS, MAX_TOPICS, SOURCE, TOPICS, UI, WELCOME, type TopicId, SHARE } from "@quieto/core";
 import { GoogleG, Header, MiniSoul } from "../components/ui";
 import type { Session } from "../lib/session";
 
@@ -16,6 +16,14 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
   session: Session;
   onLegal: (k: "terminos" | "privacidad") => void;
 }) {
+  const share = async () => {
+    const url = location.origin;
+    try {
+      if (navigator.share) { await navigator.share({ title: SHARE.title, text: SHARE.text, url }); return; }
+      await navigator.clipboard.writeText(`${SHARE.text} ${url}`);
+      setMsg(SHARE.copied);
+    } catch { /* si cancela, no pasa nada */ }
+  };
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const google = async () => {
@@ -56,6 +64,8 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
         {" · "}
         <a className="inline-link" href={SOURCE.url} target="_blank" rel="noopener noreferrer">{SOURCE.short}</a>
       </p>
+      {/* Para que llegue a alguien a quien le haga falta: solo el link y una frase, nada tuyo. */}
+      <button className="link quiet-link share-btn" onClick={share}>{SHARE.button}</button>
 
       <div className="part-sep" aria-hidden="true" />
       <h2 className="part">{UI.contar.title}</h2>

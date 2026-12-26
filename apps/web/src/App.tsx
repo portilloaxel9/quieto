@@ -8,6 +8,8 @@ import { useCartas } from "./lib/useCartas";
 import { Welcome } from "./screens/Welcome";
 import { Home } from "./screens/Home";
 import { Apagar } from "./screens/Apagar";
+import { Salas } from "./screens/Salas";
+import { useFreshReplies } from "./lib/useFreshReplies";
 import { Soltar } from "./screens/Soltar";
 import { Compania } from "./screens/Compania";
 import { Carta } from "./screens/Carta";
@@ -19,7 +21,7 @@ import { Plan } from "./screens/Plan";
 import { readPref, writePref, SHARE_KEY } from "./lib/prefs";
 import { useSituation } from "./lib/useSituation";
 
-export type Screen = "home" | "apagar" | "soltar" | "compania" | "cartas" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad";
+export type Screen = "home" | "apagar" | "soltar" | "salas" | "compania" | "cartas" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad";
 
 /**
  * Solo en desarrollo (?almas=6) o en una demo armada con VITE_DEMO=1: simula almas
@@ -46,6 +48,8 @@ export function App() {
   const lastPulse = useRef(0);
   // Sin cuenta no hay Compañía: tu luz solo aparece en el cielo si entraste con Google.
   const c = useCompania(session.isLinked ? session.userId : null, isModerator);
+  // Si alguien respondió una nota tuya, Inicio lo dice bajito (se mira al volver, sin avisos).
+  const replied = useFreshReplies(session.isLinked, screen);
   // Cartas: conversaciones lentas entre dos luces que aceptaron (solo con cuenta).
   const k = useCartas(session.isLinked ? session.userId : null, isModerator);
   const [cartaId, setCartaId] = useState<string | null>(null);
@@ -156,9 +160,10 @@ export function App() {
 
   return (
     <main className="app">
-      {screen === "home" && <Home go={go} lit={lit} topics={sit.topics} others={session.isLinked ? c.others.length : 0} onNow={() => { setNow(true); go("apagar"); }} />}
+      {screen === "home" && <Home go={go} lit={lit} topics={sit.topics} others={session.isLinked ? c.others.length : 0} replied={replied} onNow={() => { setNow(true); go("apagar"); }} />}
       {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} topics={sit.topics} now={now} />}
       {screen === "soltar" && <Soltar onBack={home} onHelp={help} topics={sit.topics} />}
+      {screen === "salas" && <Salas onBack={home} onHelp={help} linked={session.isLinked} isModerator={isModerator} topics={sit.topics} leaveNote={c.leaveNote} toast={toast} onNeedAccount={() => go("contar")} />}
       {(screen === "compania" || screen === "contar") && !session.isLinked && (
         <ConCuenta what={screen} onBack={home} session={session} onLegal={(k) => go(k)} />
       )}

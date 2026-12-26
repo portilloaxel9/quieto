@@ -65,6 +65,10 @@ export function momentLine(hour: number): string {
 }
 /** Solo cuando hay personas de verdad en Compañía (nunca por las luces de quieto). */
 export const OTHERS_NOW = "Hay otras luces en Compañía ahora.";
+/** En Inicio, chico: alguien respondió una nota tuya y todavía no lo viste. Sin avisos: lo ves cuando volvés. */
+export const REPLIED_NOW = "Alguien respondió una nota tuya.";
+/** Compartir quieto: lo que se manda es solo esto y el link. */
+export const SHARE = { button: "Compartir quieto", title: "quieto", text: "Un lugar para bajar el volumen del mundo un rato. No tenés que hacer nada.", copied: "Copiamos el link." } as const;
 
 /** El acceso a la Ayuda: siempre está, pero discreto (sin botón, sin ícono). */
 export const HELP_LINK = "Pedir ayuda profesional";
@@ -260,6 +264,42 @@ export const UI = {
       { id: "seguro", title: "Lo que puedo alejar de mí por un rato", placeholder: "Por ejemplo: dejarle algo a alguien de confianza…" },
       { id: "razones", title: "Mis razones para seguir", placeholder: "Lo que quiero, lo que me espera, quién me quiere…" },
     ],
+  },
+  salas: {
+    title: "Salas",
+    sub: "Notas de personas que pasan por algo parecido. Sin nombres.",
+    all: "Todas",
+    house: "de quieto",
+    mineTag: "tu nota",
+    replies: "Leer respuestas",
+    reply: "Responder",
+    noReplies: "Todavía nadie respondió. Podés ser la primera luz.",
+    replyPlaceholder: "Algo que acompañe, sin apuro…",
+    replyLabel: "Tu respuesta",
+    replyInfo: "Anónima. Llega en unos minutos, y no van teléfonos, mails ni links.",
+    send: "Mandar",
+    sent: "Listo. Llega en unos minutos.",
+    pending: "Llega en un rato",
+    someone: "alguien",
+    you: "vos",
+    report: "Reportar",
+    reportWhy: "¿Qué pasa con esta respuesta?",
+    reported: "Gracias. La revisamos.",
+    close: "Cerrar",
+    empty: "Todavía no hay notas en esta sala. Podés dejar la primera.",
+    leaveTitle: "Dejar una nota",
+    leaveIn: "Se publica en",
+    leaveAnywhere: "Todas las salas",
+    needAccount: "Para escribir o responder, entrá con Google. Leer, podés siempre.",
+    unavailable: "Las salas todavía no están disponibles. Mientras, están las notas de quieto.",
+    yours: "Te respondieron",
+    yoursNote: "Respuestas a tus notas que todavía no viste.",
+    more: "Ver más",
+    modTitle: "Respuestas reportadas",
+    modRemove: "Borrar",
+    modKeep: "Dejar",
+    careTitle: "Si alguien escribe que la está pasando muy mal",
+    care: "No tenés que resolverlo. Podés responderle que hay ayuda, y pasarle el 0800 345 1435 o el 135. Nadie de quieto lee en el momento: si hay peligro ahora, 911.",
   },
   ayuda: {
     call: "Llamar al",

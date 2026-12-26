@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { TAGLINE, UI, momentLine, OTHERS_NOW, type TopicId } from "@quieto/core";
+import { TAGLINE, UI, momentLine, OTHERS_NOW, REPLIED_NOW, type TopicId } from "@quieto/core";
 import { Motes } from "../components/Motes";
 import { Lockup } from "../components/LogoQ";
 import { Icon, Soul } from "../components/ui";
 import type { Screen } from "../App";
 
-export function Home({ go, lit, topics, onNow, others = 0 }: { go: (s: Screen) => void; lit: boolean; topics: TopicId[]; onNow: () => void; others?: number }) {
+export function Home({ go, lit, topics, onNow, others = 0, replied = false }: { go: (s: Screen) => void; lit: boolean; topics: TopicId[]; onNow: () => void; others?: number; replied?: boolean }) {
   // Tocar el alma la enciende un momento: responde, como algo vivo, sin hacer nada más.
   const [touched, setTouched] = useState(false);
   const touch = () => { setTouched(true); try { navigator.vibrate?.(12); } catch { /* sin vibración */ } window.setTimeout(() => setTouched(false), 2400); };
@@ -15,6 +15,7 @@ export function Home({ go, lit, topics, onNow, others = 0 }: { go: (s: Screen) =
   const spaces: { id: Screen; label: string }[] = [
     { id: "apagar", label: "Descansar" },
     { id: "soltar", label: "Soltar" },
+    { id: "salas", label: "Salas" },
     { id: "compania", label: "Compañía" },
   ];
   return (
@@ -41,7 +42,8 @@ export function Home({ go, lit, topics, onNow, others = 0 }: { go: (s: Screen) =
         ))}
       </nav>
       {/* Solo personas de verdad: las luces de quieto no cuentan acá. */}
-      {others > 0 && <button className="link others-now fade-in" onClick={() => go("compania")}>{OTHERS_NOW}</button>}
+      {replied && <button className="link others-now fade-in" onClick={() => go("salas")}>{REPLIED_NOW}</button>}
+      {!replied && others > 0 && <button className="link others-now fade-in" onClick={() => go("compania")}>{OTHERS_NOW}</button>}
       {/* La Ayuda no está en Inicio: se abre desde arriba en cada espacio y desde Personalizar. */}
     </section>
   );
