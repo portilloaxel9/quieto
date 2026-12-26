@@ -143,10 +143,12 @@ export function App() {
   }
   if (gated) {
     if (screen === "ayuda") return <main className="app"><Ayuda onBack={home} /></main>;
+    // Para quien llega en el peor momento: respirar enseguida, sin recorrido ni cuenta.
+    if (screen === "apagar") return <main className="app"><Apagar onBack={home} onHelp={() => go("ayuda")} lit={false} peers={0} topics={[]} now /></main>;
     if (screen === "terminos" || screen === "privacidad") return <main className="app">{legal}</main>;
     return (
       <main className="app">
-        <Welcome returning={session.welcomed || readLegal.current} onGoogle={session.enterWithGoogle} onHelp={() => go("ayuda")} onLegal={(k) => { readLegal.current = true; go(k); }}
+        <Welcome returning={session.welcomed || readLegal.current} onGoogle={session.enterWithGoogle} onHelp={() => go("ayuda")} onNow={() => go("apagar")} onLegal={(k) => { readLegal.current = true; go(k); }}
           onEnter={accountRequired ? undefined : session.enter} others={demoSouls ?? c.others} mySeed={c.mySeed} />
       </main>
     );

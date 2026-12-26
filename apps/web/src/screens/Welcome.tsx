@@ -23,7 +23,9 @@ type SceneId = (typeof WELCOME.scenes)[number]["id"];
  * la Ayuda no).
  * Nunca se inventan almas: las de las escenas son dibujos; las del final, reales.
  */
-export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed, onLegal }: {
+export function Welcome({ returning, onGoogle, onHelp, onNow, onEnter, others, mySeed, onLegal }: {
+  /** "Necesito bajar ahora": desde la primera pantalla, sin esperar el recorrido ni entrar. */
+  onNow?: () => void;
   /** ya vio el onboarding (por ejemplo, volvió de Google sin entrar): va directo al final */
   returning: boolean;
   /** entra con Google; false si no se pudo (se puede volver a probar) */
@@ -182,8 +184,8 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed, 
         {/* "Seguir" y Google comparten un lugar de alto fijo y se cruzan: nada de arriba salta. */}
         <div className="foot-slot">
           <button className={"main ghost slot-item" + (stage === "scenes" && settled ? " on" : "")} onClick={next}
-            disabled={stage !== "scenes" || !settled} tabIndex={stage === "scenes" && settled ? 0 : -1}>{WELCOME.next}</button>
-          <div className={"invite slot-item" + (soulsIn ? " on" : "")} style={{ ["--at" as string]: `${enterAt}ms` }}>
+            disabled={stage !== "scenes" || !settled} tabIndex={stage === "scenes" && settled ? 0 : -1} aria-hidden={!(stage === "scenes" && settled)}>{WELCOME.next}</button>
+          <div className={"invite slot-item" + (soulsIn ? " on" : "")} style={{ ["--at" as string]: `${enterAt}ms` }} aria-hidden={!soulsIn}>
             <button className="main" onClick={google} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{GoogleG}{WELCOME.google}</button>
             {googleFailed && <p className="small">{WELCOME.googleFailed}</p>}
           </div>
@@ -191,10 +193,10 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed, 
         {/* "Saltear" y "Entrar sin cuenta" se cruzan en el mismo lugar. */}
         <div className="skip-slot">
           <button className={"link quiet-link skip" + (soulsIn ? " gone" : "")} onClick={() => setStage("souls")}
-            disabled={leaving || soulsIn} tabIndex={soulsIn ? -1 : 0}>{WELCOME.skip}</button>
+            disabled={leaving || soulsIn} tabIndex={soulsIn ? -1 : 0} aria-hidden={soulsIn}>{WELCOME.skip}</button>
           {onEnter && (
             <button className={"main ghost enter slot-item" + (soulsIn ? " on" : "")} style={{ ["--at" as string]: `${enterAt + 600}ms` }}
-              onClick={enter} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1}>{WELCOME.enterDev}</button>
+              onClick={enter} disabled={leaving || !soulsIn} tabIndex={soulsIn ? 0 : -1} aria-hidden={!soulsIn}>{WELCOME.enterDev}</button>
           )}
         </div>
         {/* Aparece junto con Google: entrar es aceptar, y los textos están a un toque. */}
@@ -202,7 +204,10 @@ export function Welcome({ returning, onGoogle, onHelp, onEnter, others, mySeed, 
           {LEGAL_LINKS.consent} <button className="inline-link" onClick={() => onLegal("terminos")} tabIndex={soulsIn ? 0 : -1}>{LEGAL_LINKS.terms}</button>{" "}
           {LEGAL_LINKS.and} <button className="inline-link" onClick={() => onLegal("privacidad")} tabIndex={soulsIn ? 0 : -1}>{LEGAL_LINKS.privacy}</button>.
         </p>
-        <button className="help-btn" onClick={onHelp} disabled={leaving}>{WELCOME.help}</button>
+        <div className="welcome-exits">
+          {onNow && <button className="help-btn now-quiet" onClick={onNow} disabled={leaving}>{WELCOME.now}</button>}
+          <button className="help-btn" onClick={onHelp} disabled={leaving}>{WELCOME.help}</button>
+        </div>
       </div>
     </section>
   );

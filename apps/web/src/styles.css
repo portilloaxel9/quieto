@@ -187,7 +187,7 @@ textarea::placeholder { color: var(--faint); }
 .foot { display: grid; gap: 10px; justify-items: center; z-index: 1; padding-bottom: 8px; }
 .fade-late { opacity: 0; transition: opacity 2.5s ease; pointer-events: none; }
 .fade-late.on { opacity: 1; pointer-events: auto; }
-.quiet-link { opacity: .75; font-size: 13px; }
+.quiet-link { color: var(--faint); font-size: 13px; } /* tenue pero legible: --faint da 5:1 sobre Noche (con opacidad bajaba de 4,5:1) */
 @media (prefers-reduced-motion: reduce) { .peer, .me, .w1.on, .fade-late.on { opacity: 1; } }
 .me-mark { position: absolute; top: 12px; left: 50%; translate: -50% 0; opacity: 0; transition: opacity 3.5s ease; z-index: 1; }
 .me-mark.on { opacity: .7; }
@@ -566,3 +566,5 @@ button:active:not(:disabled) { transform: scale(.97); }
 .sky .spark.fast { animation-duration: 1.2s; }
 /* Una línea cerrada a esta hora no se atenúa (el texto tiene que leerse igual): va última y con aviso. */
 .night-note { color: var(--claro); margin: 4px 0 0; }
+.welcome-exits { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; }
+.now-quiet { color: var(--dim); }

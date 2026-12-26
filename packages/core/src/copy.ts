@@ -99,6 +99,8 @@ export const WELCOME = {
   skip: "Saltear",
   sea: "Mar de fondo",
   help: HELP_LINK,
+  /** Siempre visible, chico: para quien llega mal y no puede esperar el recorrido. */
+  now: "Necesito bajar ahora",
 } as const;
 export const WELCOME_TIMING = {
   selfAppears: 800,
