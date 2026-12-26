@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { WELCOME, WELCOME_TIMING as T, placeLights, syncDelaySeconds, welcomeCompanyLabel, LEGAL_LINKS } from "@quieto/core";
 import { GoogleG, Icon, Soul, MiniSoul } from "../components/ui";
 import { Ambience } from "../lib/audio";
+import { SceneCanvas, KIN } from "../components/SceneCanvas";
 
 /** Como mucho, cuántas almas se dibujan alrededor (el número del texto sí es el real). */
 const MAX_PEERS = 14;
@@ -17,7 +18,7 @@ type SceneId = (typeof WELCOME.scenes)[number]["id"];
 
 /**
  * Primera vez: un onboarding muy calmo.
- * Tu alma aparece sola con dos frases, después tres escenas cuentan lo que se
+ * Tu alma aparece sola con dos frases, después cuatro escenas cuentan lo que se
  * puede hacer (avanzan cuando la persona quiere), y al final llegan las almas
  * conectadas de verdad y la invitación a entrar con Google (hace falta cuenta;
  * la Ayuda no).
@@ -143,10 +144,9 @@ export function Welcome({ returning, onGoogle, onHelp, onNow, onEnter, others, m
       {/* Un solo escenario: tu alma es el hilo y viaja de una escena a otra; las escenas se superponen al cambiar. */}
       <div className="stage">
         <div className="stage-art" aria-hidden="true">
-        <SceneDefs />
         {WELCOME.scenes.map((s, i) => (
           <div key={s.id} className={"layer" + (stage === "scenes" && scene === i ? " on" : "")}>
-            <SceneArt id={s.id} delay={delay} />
+            <SceneArt id={s.id} on={stage === "scenes" && scene === i} />
           </div>
         ))}
         <div className={"me" + (stage === "dark" ? "" : " on")} data-at={stage === "scenes" ? current.id : stage}>
@@ -213,42 +213,7 @@ export function Welcome({ returning, onGoogle, onHelp, onNow, onEnter, others, m
   );
 }
 
-/** Lo que comparten las escenas, definido una sola vez en la página: el núcleo de las almas y el desvanecido de los costados. */
-function SceneDefs() {
-  return (
-    <svg width="0" height="0" style={{ position: "absolute" }}>
-      <defs>
-        {/* Las almas dibujadas, con la estética de la q: cuerpo lavanda lleno y brillo abajo a la derecha. */}
-        <radialGradient id="sc-core" fx=".6" fy=".64">
-          <stop offset="0" stopColor="#fff" stopOpacity=".95" />
-          <stop offset=".22" stopColor="#dce3ff" stopOpacity=".95" />
-          <stop offset=".5" stopColor="#b0beff" stopOpacity=".9" />
-          <stop offset=".72" stopColor="#a0b0ff" stopOpacity=".55" />
-          <stop offset="1" stopColor="#96a6ff" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="sc-halo">
-          <stop offset="0" stopColor="#a9b8ff" stopOpacity=".35" />
-          <stop offset="1" stopColor="#a9b8ff" stopOpacity="0" />
-        </radialGradient>
-        <filter id="sc-soft"><feGaussianBlur stdDeviation="2" /></filter>
-        {/* El mar no tiene puntas: se pierde despacio hacia los costados. */}
-        <linearGradient id="sc-fade-x-g" gradientUnits="userSpaceOnUse" x1="0" x2="200" y1="0" y2="0">
-          <stop offset=".04" stopColor="#fff" stopOpacity="0" />
-          <stop offset=".3" stopColor="#fff" />
-          <stop offset=".7" stopColor="#fff" />
-          <stop offset=".96" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <mask id="sc-fade-x" maskUnits="userSpaceOnUse" x="-40" y="0" width="280" height="200">
-          <rect x="-40" width="280" height="200" fill="url(#sc-fade-x-g)" />
-        </mask>
-      </defs>
-    </svg>
-  );
-}
 
-/** Una ola larga: el período es de 60, así que al correrse 60 vuelve a empezar sin que se note. */
-const wave = (y: number, h: number) => `M-80 ${y} q15 -${h} 30 0` + " t30 0".repeat(13);
-const THREAD = "M62 82 Q100 56 138 72";
 /** Ancho de cada letra en Figtree Light (en em, de la tabla hmtx de la fuente): con un paso fijo se leía "dormi r". */
 const FIGTREE_300: Record<string, number> = {
   a: .501, b: .582, c: .539, d: .582, e: .543, f: .36, g: .582, h: .554, i: .22, j: .26, k: .465, l: .21, m: .843,
@@ -269,39 +234,18 @@ const LIGHT = { x: 150, y: 46 };
 /** Las otras almas de Compañía: lugar, tamaño y vagar propio de cada una (respiran con el reloj compartido, como todas). */
 /** Ancho del canvas de una luz chica por cada unidad de radio: su cuerpo ocupa cerca del 19% del canvas. */
 const KIN_SCALE = 2.24;
-const KIN = [
-  { x: 138, y: 72, r: 18, wander: 23, w: -5 },
-  { x: 116, y: 138, r: 20, wander: 29, w: -17 },
-  { x: 66, y: 142, r: 16, wander: 26, w: -9 },
-];
 
 /**
  * Las ilustraciones de cada escena. Tu alma (la del escenario) viaja a su lugar en cada una;
  * las otras almas de acá son dibujo, no personas: nunca se cuentan.
  * Todo respira a su propio ritmo y nada empieza ni termina de golpe.
  */
-function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
+function SceneArt({ id, on }: { id: SceneId; on: boolean }) {
   return (
     <>
+    {id === "soltar" ? (
     <svg className={"scene scene-" + id} viewBox="0 0 200 200">
-      {id === "apagar" && (
-        <g>
-          {/* Tu alma se recuesta sobre el horizonte; su luz se refleja en el agua y el sonido se abre hacia afuera. */}
-          <g mask="url(#sc-fade-x)">
-            <path className="sc-line" d="M10 122 H190" opacity=".35" />
-            <g className="sc-swell"><path className="sc-line sc-wave" d={wave(142, 7)} /></g>
-            <g className="sc-swell late"><path className="sc-line sc-wave slow" d={wave(158, 6)} opacity=".6" /></g>
-          </g>
-          {[[92, 108, 131], [95, 105, 137], [97, 103, 150]].map(([x1, x2, y], i) => (
-            <path key={i} className="sc-line sc-glint" d={`M${x1} ${y} H${x2}`} style={{ animationDelay: `${-i * 2.3}s`, animationDuration: `${6.5 + i * 1.7}s` }} />
-          ))}
-          <path className="sc-line sc-sound" d="M146 78 q8 14 0 28" />
-          <path className="sc-line sc-sound late" d="M156 70 q13 22 0 44" />
-        </g>
-      )}
-
-      {id === "soltar" && (
-        <g>
+      <g>
           {/* Cada frase se escribe letra por letra, se queda un momento para leerse y después
               sus letras se sueltan en el mismo orden y suben meciéndose hasta tu luz.
               Cada letra va en su propio lugar fijo, así nada se superpone. */}
@@ -327,23 +271,9 @@ function SceneArt({ id, delay }: { id: SceneId; delay: string }) {
               </g>
             );
           })}
-        </g>
-      )}
-
-      {id === "compania" && (
-        <g>
-          {/* Tu alma (la del escenario) está en la punta del hilo; por él viaja una chispa, y el alma que la recibe se enciende un poco. */}
-          <path className="sc-line sc-thread" d={THREAD} />
-          <circle cx={KIN[0]!.x} cy={KIN[0]!.y} r="30" fill="url(#sc-halo)" className="sc-smil" opacity="0">
-            <animate attributeName="opacity" dur="7s" begin="-1.2s" repeatCount="indefinite" values="0;0;.9;0" keyTimes="0;.52;.66;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;.4 0 .2 1" />
-          </circle>
-          <circle className="sc-spark sc-smil" r="4" fill="url(#sc-core)" opacity="0">
-            <animateMotion dur="7s" begin="-1.2s" repeatCount="indefinite" path={THREAD} keyPoints="0;1;1" keyTimes="0;.6;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1" />
-            <animate attributeName="opacity" dur="7s" begin="-1.2s" repeatCount="indefinite" values="0;.9;.9;0;0" keyTimes="0;.15;.5;.62;1" />
-          </circle>
-        </g>
-      )}
+      </g>
     </svg>
+    ) : <SceneCanvas id={id} on={on} />}
     {/* Las otras almas son la misma luz viva que la tuya (canvas), no un dibujo aparte. Van encima del hilo. */}
     {id === "compania" && (
       <div className="kin">

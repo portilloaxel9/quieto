@@ -20,13 +20,13 @@ const PERM = new Uint8Array(512);
 }
 const grad = (h: number, x: number) => ((h & 1) ? -1 : 1) * (1 + (h & 7)) / 8 * x * 2;
 const fade = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
-function noise1(x: number) {
+export function noise1(x: number) {
   const i = Math.floor(x), f = x - i;
   const a = grad(PERM[i & 255]!, f), b = grad(PERM[(i + 1) & 255]!, f - 1);
   return a + (b - a) * fade(f); // ≈ -1..1
 }
 /** Ruido fractal: varias octavas, para que el titileo tenga detalle sin nervio. */
-function fbm(x: number, seed: number) {
+export function fbm(x: number, seed: number) {
   return noise1(x + seed) * 0.62 + noise1(x * 2.13 + seed * 1.7) * 0.27 + noise1(x * 4.37 + seed * 2.9) * 0.11;
 }
 

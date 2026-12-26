@@ -208,18 +208,8 @@ textarea::placeholder { color: var(--faint); }
 .kin-soul .mini { width: 100%; height: 100%; }
 @keyframes scDrift { 0%, 100% { translate: 0 0; } 23% { translate: 2.5px -3px; } 49% { translate: -1.5px -4.5px; } 74% { translate: -3px 1.5px; } }
 
-/* Descansar: el mar se corre y a la vez sube y baja; tu luz brilla en el agua; el sonido se abre hacia afuera. */
-.sc-wave { animation: scWave 10s linear infinite; }
-.sc-wave.slow { animation-duration: 14s; animation-direction: reverse; }
-@keyframes scWave { from { translate: 0 0; } to { translate: -60px 0; } }
-.sc-swell { animation: scSwell 9s ease-in-out infinite; }
-.sc-swell.late { animation-duration: 11.5s; animation-delay: -4s; }
-@keyframes scSwell { 0%, 100% { translate: 0 0; } 40% { translate: 0 -2px; } 70% { translate: 0 .8px; } }
-.sc-glint { stroke: var(--luz); opacity: .1; animation: scGlint 7s ease-in-out infinite; }
-@keyframes scGlint { 0%, 100% { opacity: .08; translate: 0 0; } 35% { opacity: .5; translate: 1px 0; } 60% { opacity: .2; translate: -1px 0; } }
-.sc-sound { stroke: var(--luz); opacity: 0; transform-box: view-box; animation: scSound 7s ease-in-out infinite; }
-.sc-sound.late { animation-duration: 8.3s; animation-delay: -3.1s; }
-@keyframes scSound { 0% { opacity: 0; translate: -3px 0; } 45% { opacity: .5; } 100% { opacity: 0; translate: 5px 0; } }
+/* Descansar, Salas y Compañía se dibujan en vivo en un canvas (components/SceneCanvas.tsx). */
+.scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Soltar: cada letra entra suave, la frase se queda para leerse y después cada letra sube meciéndose hasta tu luz. */
 .sc-glyph { font-family: Figtree, system-ui, sans-serif; font-weight: 300; font-size: 9px; fill: var(--claro); opacity: 0;
@@ -234,11 +224,6 @@ textarea::placeholder { color: var(--faint); }
   84%, 100% { opacity: 0; translate: var(--tx) var(--ty); scale: .5; }
 }
 
-/* Compañía: el hilo es suave y respira; la chispa y el brillo de llegada van por SMIL, a tiempo entre sí. */
-.sc-thread { stroke: var(--luz); opacity: .25; stroke-dasharray: 1 5; animation: scThread 14s linear infinite, scThreadBreath 9s ease-in-out infinite; }
-@keyframes scThread { to { stroke-dashoffset: -60; } }
-@keyframes scThreadBreath { 0%, 100% { opacity: .18; } 50% { opacity: .34; } }
-
 
 /* Bienvenida: transiciones orgánicas.
    Tu alma es el hilo: viaja de una escena a otra en vez de desaparecer.
@@ -249,6 +234,8 @@ textarea::placeholder { color: var(--faint); }
 .me[data-at="apagar"] { translate: 0 -4%; scale: .5; }
 .me[data-at="soltar"] { translate: 25% -27%; scale: .3; }
 .me.on[data-at="soltar"] { opacity: .8; }
+.me[data-at="salas"] { translate: 32% 21%; scale: .28; }
+.me.on[data-at="salas"] { opacity: .85; }
 .me[data-at="compania"] { translate: -19% -9%; scale: .45; }
 
 .layer { position: absolute; inset: 0; opacity: 0; filter: blur(8px); translate: 0 10px; pointer-events: none;
@@ -269,7 +256,8 @@ textarea::placeholder { color: var(--faint); }
 [data-step="s0"] .stars { translate: 0 -12px; }
 [data-step="s1"] .stars { translate: 0 -18px; }
 [data-step="s2"] .stars { translate: 0 -24px; }
-[data-step="souls"] .stars { translate: 0 -30px; }
+[data-step="s3"] .stars { translate: 0 -30px; }
+[data-step="souls"] .stars { translate: 0 -36px; }
 
 /* Botonera de alto fijo: "Seguir" y Google se cruzan en el mismo lugar, así nada de arriba salta. */
 .foot-slot { position: relative; width: min(100%, 320px); height: 60px; }
@@ -291,12 +279,9 @@ textarea::placeholder { color: var(--faint); }
 /* Escenas vivas: nada se reinicia de golpe y todo se mueve un poco, a ritmos distintos. */
 .stage { animation: stageDrift 31s ease-in-out infinite; }
 @keyframes stageDrift { 0%, 100% { translate: 0 0; } 33% { translate: 3px -4px; } 66% { translate: -4px 2px; } }
-.sc-sound.late { animation-duration: 8.3s; }
 /* Con movimiento reducido nada se desplaza, pero la luz de las almas sigue latiendo apenas (solo brillo). */
 @media (prefers-reduced-motion: reduce) {
-  .sc-sound { opacity: .35; }
   .sc-glyph { opacity: .7; }
-  .sc-smil { display: none; }
 }
 
 /* Las tres escenas ocupan el mismo lugar, sin bordes dibujados. */

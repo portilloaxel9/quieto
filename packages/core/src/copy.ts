@@ -87,9 +87,10 @@ export const WELCOME = {
   madeSoft: "Para bajar un rato, sin tener que hacer nada.",
   /** Lo que se puede hacer, contado con una animación cada uno. */
   scenes: [
-    { id: "apagar", name: "Descansar", line: "Acostate. Dejá que el mar respire con vos." },
+    { id: "apagar", name: "Descansar", line: "Dejá que el mar respire con vos. También te acompaña a dormir." },
     { id: "soltar", name: "Soltar", line: "Escribí lo que te pesa y miralo irse. Nadie lo lee." },
-    { id: "compania", name: "Compañía", line: "Luces que te acompañan, sin nombres ni chat." },
+    { id: "salas", name: "Salas", line: "Notas de quienes pasan por algo parecido. Se responden despacio, sin nombres." },
+    { id: "compania", name: "Compañía", line: "Luces que se acompañan, sin nombres. Si las dos quieren, se escriben despacio." },
   ],
   /** Lo que se escribe y se suelta en la escena de Soltar (ilustración, no se guarda nada). */
   released: ["no paro de pensar", "no puedo dormir", "todo me pesa"],
