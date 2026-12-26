@@ -42,7 +42,7 @@ jobs:
           version: latest
       - name: Llaves del aviso
         if: steps.ok.outputs.go == 'true'
-        run: supabase secrets set --project-ref "$PROJECT_REF" VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY" VAPID_PRIVATE_KEY="$VAPID_PRIVATE_KEY" VAPID_SUBJECT="mailto:portilloaxel9@gmail.com"
+        run: supabase secrets set --yes --project-ref "$PROJECT_REF" VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY" VAPID_PRIVATE_KEY="$VAPID_PRIVATE_KEY" VAPID_SUBJECT="mailto:portilloaxel9@gmail.com"
       - name: Publicar avisar-cartas
         if: steps.ok.outputs.go == 'true'
-        run: supabase functions deploy avisar-cartas --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
+        run: supabase functions deploy avisar-cartas --yes --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
