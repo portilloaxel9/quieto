@@ -89,3 +89,23 @@ describe("luces de quieto", () => {
     expect(new Set(HOUSE_SEEDS).size).toBe(HOUSE_SEEDS.length);
   });
 });
+
+import { helpLinesAt, argentinaHour } from "./help";
+describe("líneas de ayuda según la hora", () => {
+  it("de día, todas atienden y no hay aviso", () => {
+    const h = helpLinesAt(15);
+    expect(h.closedNote).toBe("");
+    expect(h.lines[0]!.number).toBe("135");
+  });
+  it("de madrugada, primero el 911 y un aviso; ninguna se esconde", () => {
+    const h = helpLinesAt(3);
+    expect(h.lines[0]!.number).toBe("911");
+    expect(h.lines).toHaveLength(3);
+    expect(h.closedNote).toMatch(/911/);
+  });
+  it("a las 8 ya atiende", () => expect(helpLinesAt(8).closedNote).toBe(""));
+  it("la hora argentina va de 0 a 23", () => {
+    const h = argentinaHour(new Date("2026-12-26T03:30:00Z"));
+    expect(h).toBe(0);
+  });
+});

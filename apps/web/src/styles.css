@@ -564,3 +564,5 @@ button:active:not(:disabled) { transform: scale(.97); }
   .moment { animation: none; }
 }
 .sky .spark.fast { animation-duration: 1.2s; }
+/* Una línea cerrada a esta hora no se atenúa (el texto tiene que leerse igual): va última y con aviso. */
+.night-note { color: var(--claro); margin: 4px 0 0; }

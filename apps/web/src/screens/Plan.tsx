@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { HELP_LINES_AR, UI } from "@quieto/core";
+import { argentinaHour, HELP_BUSY, helpLinesAt, lineOpen, UI } from "@quieto/core";
 import { Header } from "../components/ui";
 import { readPref, writePref } from "../lib/prefs";
 
@@ -20,6 +20,9 @@ function hasContent(p: PlanData) {
 }
 
 export function Plan({ onBack }: { onBack: () => void }) {
+  // De madrugada el Centro de Asistencia al Suicida no atiende: primero lo que atiende, y se avisa.
+  const hour = argentinaHour();
+  const help = helpLinesAt(hour);
   const [plan, setPlan] = useState<PlanData>(() => readPref<PlanData>(KEY, {}));
   const [editing, setEditing] = useState(() => !hasContent(readPref<PlanData>(KEY, {})));
   const [draft, setDraft] = useState<PlanData>(plan);
@@ -100,12 +103,13 @@ export function Plan({ onBack }: { onBack: () => void }) {
       <div className="plan-read">
         <h2>{UI.plan.lines}</h2>
         <div className="lines">
-          {HELP_LINES_AR.map((l) => (
-            <a className="line" key={l.tel} href={`tel:${l.tel}`} aria-label={`${l.label}, ${l.detail}. ${UI.ayuda.call} ${l.number}`}>
+          {help.lines.map((l) => (
+            <a className={"line" + (lineOpen(l, hour) ? "" : " closed")} key={l.tel} href={`tel:${l.tel}`} aria-label={`${l.label}, ${l.detail}. ${UI.ayuda.call} ${l.number}`}>
               <span>{l.label}<br />{l.detail}</span><b>{l.number}</b>
             </a>
           ))}
         </div>
+        {help.closedNote && <p className="soft night-note" role="note">{help.closedNote}</p>}
       </div>
       <p className="small">{UI.plan.privacy} {UI.plan.review}</p>
       {hasContent(plan) && <button className="link quiet-link" onClick={clear}>{UI.plan.clear}</button>}
