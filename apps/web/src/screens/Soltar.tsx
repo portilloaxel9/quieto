@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AFTER_RELEASE, AFTER_RELEASE_HELP, LOOK_QUESTIONS, UI, soltarFor, type TopicId } from "@quieto/core";
 import { Header, Icon } from "../components/ui";
+import { drawGrains, makeGrains, sampleGlyphs, type GlyphBox } from "../lib/dissolve";
 
 /** Cuánto hay que mantener apretado, y cuánto tarda todo en irse. */
 const HOLD_MS = 1100;
-const WAVE_MS = 1100;   // la ola que recorre el texto, de la primera a la última letra
-const FLIGHT_MS = 2900; // lo que tarda una letra en subir y desaparecer
+const WAVE_S = 1.1;     // la ola que recorre el texto, de la primera a la última letra (más larga si hay mucho)
+const FLIGHT_S = 2.9;   // lo que tarda un grano en subir y apagarse
 const SETTLE_MS = 1200; // lo que tarda la caja en volver a su lugar
 
 /** Lo escrito se parte en palabras (que nunca se cortan al medio) y cada palabra en letras. */
@@ -61,47 +62,61 @@ export function Soltar({ onBack, onHelp, topics = [] }: { onBack: () => void; on
     setText("");
   };
 
-  // Las letras salen en una ola que recorre el texto: cada una sube con su propio vaivén,
-  // acelera de a poco (como algo que se levanta), se desdibuja y se apaga.
+  // Lo escrito se vuelve granos de luz (lib/dissolve.ts): una ola que recorre el texto, cada grano
+  // baja apenas, sube en arco mecido por un viento suave, se enciende lavanda y se apaga.
+  // Se pinta en un canvas encima: nada de desenfoques ni sombras por letra, que en un celular traban.
   useLayoutEffect(() => {
     if (releasing === null) return;
-    const chars = [...(out.current?.querySelectorAll<HTMLElement>(".out-ch") ?? [])];
-    const anims: Animation[] = [];
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const n = Math.max(1, chars.length - 1);
-    chars.forEach((el, i) => {
-      if (reduced) {
-        anims.push(el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1800, delay: (i / n) * 600, easing: "ease-in-out", fill: "forwards" }));
-        return;
-      }
-      const dx = (Math.random() - 0.5) * 70;
-      const dy = 90 + Math.random() * 110;
-      const sway = (Math.random() - 0.5) * 26;
-      const rot = (Math.random() - 0.5) * 34;
-      anims.push(el.animate([
-        { transform: "translate(0, 0) rotate(0deg)", opacity: 1, filter: "blur(0px)", color: "#c3c8d6", textShadow: "0 0 0 rgba(169,184,255,0)" },
-        { transform: `translate(${sway}px, ${-dy * 0.3}px) rotate(${rot * 0.3}deg)`, opacity: 0.95, filter: "blur(0px)", color: "#dfe5ff", textShadow: "0 0 10px rgba(169,184,255,.75)", offset: 0.35 },
-        { transform: `translate(${dx * 0.7}px, ${-dy * 0.7}px) rotate(${rot * 0.7}deg)`, opacity: 0.3, filter: "blur(2px)", color: "#a9b8ff", textShadow: "0 0 14px rgba(169,184,255,.6)", offset: 0.7 },
-        { transform: `translate(${dx}px, ${-dy}px) rotate(${rot}deg)`, opacity: 0, filter: "blur(5px)", color: "#a9b8ff", textShadow: "0 0 18px rgba(169,184,255,0)" },
-      ], {
-        duration: FLIGHT_MS * (0.85 + Math.random() * 0.3),
-        delay: (i / n) * WAVE_MS + Math.random() * 220,
-        easing: "cubic-bezier(.42, 0, .58, 1)",
-        fill: "both",
-      }));
-    });
-    // Cuando se apagó la última letra, la caja vuelve. (Las respuestas, si las hubo,
-    // se desdibujan en su lugar al mismo tiempo.) Sin letras, se espera lo que tarda en apagarse.
-    let done = false;
+    const box = out.current;
+    const chars = [...(box?.querySelectorAll<HTMLElement>(".out-ch") ?? [])];
+    let done = false, raf = 0;
+    const canvas = document.createElement("canvas");
+    // Cuando se apagó el último grano, la caja vuelve. (Las respuestas, si las hubo,
+    // se desdibujan en su lugar al mismo tiempo.)
     const finish = () => {
       if (done) return; done = true;
+      cancelAnimationFrame(raf);
+      canvas.remove();
       setReleasing(null);
       setAnswers(["", "", ""]); // las preguntas quedan abiertas y vacías: cerrarlas haría saltar todo
       settle();
       timers.current.push(window.setTimeout(() => setAfter(AFTER_RELEASE[Math.floor(Math.random() * AFTER_RELEASE.length)]!), SETTLE_MS * 0.6));
     };
-    if (anims.length) void Promise.all(anims.map((a) => a.finished)).then(finish, finish);
-    else timers.current.push(window.setTimeout(finish, 1800));
+    if (!box || !chars.length) { timers.current.push(window.setTimeout(finish, 1800)); return; }
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cs = getComputedStyle(box);
+    const font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = canvas.getContext("2d")!;
+    m.font = font;
+    // Cada letra donde está en pantalla, con su línea base real.
+    const glyphs: GlyphBox[] = chars.map((el) => {
+      const r = el.getBoundingClientRect(), ch = el.textContent ?? "";
+      const asc = m.measureText(ch).fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.95;
+      return { ch, x: r.left, y: r.top + asc, font };
+    }).filter((g) => g.ch.trim());
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const pts = sampleGlyphs(glyphs, { px: dpr, step: 1.15, max: 3600 });
+    const wave = Math.min(2.2, WAVE_S + glyphs.length * 0.004);
+    const grains = makeGrains(pts, { start: 0.02, wave, dur: FLIGHT_S, rise: { min: 110, max: 230, drift: 70 } });
+
+    canvas.className = "dissolve";
+    canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext("2d")!;
+    const t0 = performance.now();
+    const frame = (now: number) => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const { alive } = drawGrains(ctx, grains, (now - t0) / 1000, { size: 1.25, alpha: 0.95, reduced, wind: 1.6 });
+      if (!alive) { finish(); return; }
+      raf = requestAnimationFrame(frame);
+    };
+    frame(t0);
+    // El texto de verdad se apaga en el mismo cuadro en que aparecen los granos: no hay salto.
+    box.style.opacity = "0";
+    return () => { cancelAnimationFrame(raf); canvas.remove(); };
   }, [releasing]);
 
   // Soltar es un gesto: se mantiene apretado (~1 s) y lo escrito se va levantando.

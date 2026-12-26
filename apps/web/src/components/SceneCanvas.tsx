@@ -6,8 +6,10 @@
  */
 import { useEffect, useRef } from "react";
 import { noise1, fbm } from "../lib/soulLight";
+import { WELCOME } from "@quieto/core";
+import { drawGrains, fontReady, makeGrains, sampleGlyphs, type Grain } from "../lib/dissolve";
 
-export type LiveSceneId = "apagar" | "salas" | "compania";
+export type LiveSceneId = "apagar" | "soltar" | "salas" | "compania";
 
 const NIEBLA = "195,200,214", LUZ = "169,184,255";
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -194,7 +196,43 @@ function drawCompany(ctx: CanvasRenderingContext2D, t: number) {
   glow(ctx, to.x, to.y, 30, 0.32 * arrive);
 }
 
-const DRAW: Record<LiveSceneId, (ctx: CanvasRenderingContext2D, t: number) => void> = { apagar: drawSea, salas: drawWall, compania: drawCompany };
+// ---- Soltar: una frase se escribe, se queda y se vuelve granos de luz que suben hasta tu alma ----
+const SOUL_UP = { x: 150, y: 46 };
+const PHRASE_FONT = "300 10px Figtree";
+const PHRASE_PERIOD = 8.4;
+let phraseGrains: Grain[][] | null = null, phraseLoading = false;
+function buildPhrases() {
+  if (phraseLoading) return;
+  phraseLoading = true;
+  void fontReady(PHRASE_FONT).then(() => {
+    const m = document.createElement("canvas").getContext("2d")!;
+    m.font = PHRASE_FONT;
+    phraseGrains = WELCOME.released.map((phrase) => {
+      // Cada letra con su ancho real y un poco de aire, centrada.
+      const track = 0.35, chars = [...phrase];
+      const ws = chars.map((ch) => m.measureText(ch).width + track);
+      let x = 100 - (ws.reduce((a, b) => a + b, 0) - track) / 2;
+      const glyphs = chars.map((ch, i) => { const g = { ch, x, y: 124, font: PHRASE_FONT }; x += ws[i]!; return g; }).filter((g) => g.ch !== " ");
+      const pts = sampleGlyphs(glyphs, { px: 8, step: 0.55, max: 900 });
+      return makeGrains(pts, { start: 3.6, wave: 1.5, dur: 3.1, toward: { x: SOUL_UP.x, y: SOUL_UP.y, spread: 16 } });
+    });
+  });
+}
+function drawRelease(ctx: CanvasRenderingContext2D, t: number) {
+  if (!phraseGrains) { buildPhrases(); return; }
+  const cur = Math.floor(t / PHRASE_PERIOD);
+  let arriving = 0;
+  // La frase anterior puede seguir subiendo mientras la nueva se escribe: nunca se cruzan (una sube, la otra está abajo).
+  for (const k of [cur - 1, cur]) {
+    const grains = phraseGrains[((k % 3) + 3) % 3]!;
+    const r = drawGrains(ctx, grains, t - k * PHRASE_PERIOD, { size: 0.62, reveal: { at: 0.3, len: 1.5 } });
+    arriving += r.arriving;
+  }
+  // Tu alma recibe la luz: se enciende apenas mientras llegan.
+  glow(ctx, SOUL_UP.x, SOUL_UP.y, 22, Math.min(0.3, arriving / 260));
+}
+
+const DRAW: Record<LiveSceneId, (ctx: CanvasRenderingContext2D, t: number) => void> = { apagar: drawSea, soltar: drawRelease, salas: drawWall, compania: drawCompany };
 
 export function SceneCanvas({ id, on }: { id: LiveSceneId; on: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);

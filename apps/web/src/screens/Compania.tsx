@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flyGlow } from "../lib/glowFlight";
 import { avisoDisable, avisoEnable, avisoOn, canNotify } from "../lib/aviso";
 import { UI, NOTE_MAX_LENGTH, houseLights, isHouseLight, placeLights, presenceLabel, syncDelaySeconds, TOPICS, sortNotesFor, type TopicId } from "@quieto/core";
 import { Header, Icon, MiniSoul } from "../components/ui";
@@ -43,7 +44,6 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
   };
   const writeTimer = useRef(0);
   const card = useRef<HTMLDivElement>(null);
-  const fly = useRef<HTMLDivElement>(null);
   const lastSent = useRef(0);
   // Las luces de quieto van y vienen solas; se recalculan cada medio minuto.
   const [clock, setClock] = useState(() => Date.now());
@@ -69,7 +69,12 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
 
   // Entre las luces de quieto también viaja compañía: una chispa lenta de una a otra, y la que la recibe se enciende.
   // Son luces de quieto acompañándose entre ellas (nunca se presentan como personas).
-  const [spark, setSpark] = useState<{ key: number; x1: number; y1: number; x2: number; y2: number; fast?: boolean } | null>(null);
+  const skyRef = useRef<HTMLDivElement>(null);
+  /** Dónde está una luz del cielo, en la pantalla. */
+  const at = (l: { x: number; y: number }) => {
+    const r = skyRef.current?.getBoundingClientRect();
+    return r ? { x: r.left + r.width * (0.06 + l.x * 0.86), y: r.top + r.height * (0.08 + l.y * 0.78) } : null;
+  };
   const [glow, setGlow] = useState<number | null>(null);
   const lightsRef = useRef(lights);
   lightsRef.current = lights;
@@ -83,8 +88,9 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
           const a = hs[Math.floor(Math.random() * hs.length)]!;
           const others = hs.filter((l) => l !== a);
           const b = others[Math.floor(Math.random() * others.length)]!;
-          setSpark({ key: Date.now(), x1: 6 + a.x * 86, y1: 8 + a.y * 78, x2: 6 + b.x * 86, y2: 8 + b.y * 78 });
-          window.setTimeout(() => { setSpark(null); setGlow(b.seed); window.setTimeout(() => setGlow(null), 2600); }, 2600);
+          const pa = at(a), pb = at(b);
+          // Entre luces de quieto la chispa va lenta, y la que la recibe se enciende al llegar.
+          if (pa && pb) flyGlow({ from: pa, to: pb, duration: 3200, size: 10, wobble: 6, onArrive: () => { setGlow(b.seed); window.setTimeout(() => setGlow(null), 2600); } });
         }
         schedule();
       }, 16000 + Math.random() * 26000);
@@ -122,32 +128,19 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
   /** Una nota entra como luciérnaga desde un borde. */
   const land = (n: Note) => {
     setVisible(false);
-    const f = fly.current, r = card.current?.getBoundingClientRect();
-    if (!f || !r || matchMedia("(prefers-reduced-motion: reduce)").matches) { setTimeout(() => { setShown(n); setVisible(true); }, 500); return; }
-    // Vuela como una luciérnaga: por una curva, con un vaivén que se calma al llegar.
+    const r = card.current?.getBoundingClientRect();
+    if (!r || matchMedia("(prefers-reduced-motion: reduce)").matches) { setTimeout(() => { setShown(n); setVisible(true); }, 500); return; }
+    // Vuela como una luciérnaga: entra por un costado, por una curva, con un vaivén que se calma al llegar.
     const fromLeft = Math.random() < 0.5;
     const x0 = fromLeft ? -20 : innerWidth + 20, y0 = innerHeight * (0.15 + Math.random() * 0.3);
     const x3 = r.left + r.width / 2, y3 = r.top + r.height / 2;
-    const x1 = x0 + (x3 - x0) * 0.3 + (fromLeft ? 40 : -40), y1 = y0 - 60 - Math.random() * 60;
-    const x2 = x3 + (fromLeft ? -60 : 60), y2 = y3 - 90 - Math.random() * 50;
-    const bez = (a: number, b: number, c: number, d: number, t: number) =>
-      (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
-    const phase = Math.random() * 6;
-    const steps = 24;
-    const frames = Array.from({ length: steps + 1 }, (_, k) => {
-      const t = k / steps;
-      const wob = Math.sin(t * 9 + phase) * 10 * (1 - t); // el vaivén se apaga al llegar
-      return {
-        transform: `translate(${bez(x0, x1, x2, x3, t) - 11}px, ${bez(y0, y1, y2, y3, t) - 11 + wob}px)`,
-        opacity: t < 0.12 ? t / 0.12 : t > 0.9 ? (1 - t) / 0.1 : 1,
-      };
+    flyGlow({
+      from: { x: x0, y: y0 }, to: { x: x3, y: y3 },
+      c1: { x: x0 + (x3 - x0) * 0.3 + (fromLeft ? 40 : -40), y: y0 - 60 - Math.random() * 60 },
+      c2: { x: x3 + (fromLeft ? -60 : 60), y: y3 - 90 - Math.random() * 50 },
+      duration: 2800, size: 16, wobble: 14, tail: 12, arriveAt: 0.9,
+      onArrive: () => { setShown(n); setVisible(true); setArrive(true); setTimeout(() => setArrive(false), 1800); },
     });
-    const dur = 2600;
-    f.animate(frames, { duration: dur, easing: "cubic-bezier(.45, .05, .35, 1)", fill: "forwards" });
-    setTimeout(() => {
-      setShown(n); setVisible(true); setArrive(true);
-      setTimeout(() => setArrive(false), 1800);
-    }, dur - 250);
   };
 
   useEffect(() => { if (incoming) land(incoming); }, [incoming]);
@@ -160,8 +153,9 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const me = lights.find((l) => l.isMe), to = lights.find((l) => l.seed === seed);
     if (!me || !to) return;
-    setSpark({ key: Date.now(), x1: 6 + me.x * 86, y1: 8 + me.y * 78, x2: 6 + to.x * 86, y2: 8 + to.y * 78, fast: true });
-    window.setTimeout(() => setSpark(null), 1300);
+    const pa = at(me), pb = at(to);
+    // Responde a un toque: va rápido, pero igual arranca y frena suave.
+    if (pa && pb) flyGlow({ from: pa, to: pb, duration: 1150, size: 12, tail: 8 });
   };
   const tap = (seed: number) => {
     if (seed === c.mySeed) return toast("Esta es tu luz");
@@ -207,7 +201,7 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
   return (
     <section className="view">
       <Header title={UI.compania.title} subtitle={UI.compania.sub} onBack={onBack} onHelp={onHelp} />
-      <div className="sky">
+      <div className="sky" ref={skyRef}>
         {lights.map((l) => (
           <button key={l.seed}
             className={[l.isMe && "me", (lit === l.seed || glow === l.seed || l.seed === caller || (l.isMe && litSelf)) && "lit"].filter(Boolean).join(" ")}
@@ -222,10 +216,6 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
             <MiniSoul />
           </span>
         ))}
-        {spark && (
-          <span key={spark.key} className={"spark" + (spark.fast ? " fast" : "")} aria-hidden="true"
-            style={{ ["--x1" as string]: `${spark.x1}%`, ["--y1" as string]: `${spark.y1}%`, ["--x2" as string]: `${spark.x2}%`, ["--y2" as string]: `${spark.y2}%` }} />
-        )}
       </div>
       <div className="sky-notes">
         <p className="pres">{!c.live ? UI.compania.offline : people <= 1 && house.length ? UI.compania.onlyHouse : presenceLabel(people)}</p>
@@ -325,7 +315,6 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
           </>)}
         </div>
       )}
-      <div className="fly" ref={fly} aria-hidden="true" />
     </section>
   );
 }

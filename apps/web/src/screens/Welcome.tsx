@@ -150,7 +150,7 @@ export function Welcome({ returning, onGoogle, onHelp, onNow, onEnter, others, m
           </div>
         ))}
         <div className={"me" + (stage === "dark" ? "" : " on")} data-at={stage === "scenes" ? current.id : stage}>
-          <Soul breathing delay={delay} />
+          <div className="me-y"><Soul breathing delay={delay} /></div>
         </div>
         {soulsIn && peers.map((l, k) => {
           // Ángulos parejos alrededor, con un poco de variación para que no sea una figura.
@@ -214,23 +214,6 @@ export function Welcome({ returning, onGoogle, onHelp, onNow, onEnter, others, m
 }
 
 
-/** Ancho de cada letra en Figtree Light (en em, de la tabla hmtx de la fuente): con un paso fijo se leía "dormi r". */
-const FIGTREE_300: Record<string, number> = {
-  a: .501, b: .582, c: .539, d: .582, e: .543, f: .36, g: .582, h: .554, i: .22, j: .26, k: .465, l: .21, m: .843,
-  n: .554, o: .579, p: .587, q: .572, r: .322, s: .466, t: .368, u: .554, v: .506, w: .764, x: .452, y: .507, z: .497,
-  á: .501, é: .543, í: .22, ó: .579, ú: .554, ñ: .554, " ": .25,
-};
-/** Tamaño de las letras de Soltar (igual que .sc-glyph) y aire extra entre letras, para que cada una viaje sola. */
-const GLYPH = 9, TRACK = 1.1;
-/** Centro de cada letra de una frase, con su ancho real, y la frase centrada en `cx`. */
-function glyphCenters(phrase: string, cx: number) {
-  const adv = [...phrase].map((ch) => (FIGTREE_300[ch.toLowerCase()] ?? 0.52) * GLYPH + TRACK);
-  const total = adv.reduce((a, b) => a + b, 0) - TRACK;
-  let x = cx - total / 2;
-  return adv.map((a) => { const c = x + (a - TRACK) / 2; x += a; return c; });
-}
-/** Dónde está tu alma en Soltar (arriba a la derecha): hacia ahí suben las letras. */
-const LIGHT = { x: 150, y: 46 };
 /** Las otras almas de Compañía: lugar, tamaño y vagar propio de cada una (respiran con el reloj compartido, como todas). */
 /** Ancho del canvas de una luz chica por cada unidad de radio: su cuerpo ocupa cerca del 19% del canvas. */
 const KIN_SCALE = 2.24;
@@ -243,37 +226,7 @@ const KIN_SCALE = 2.24;
 function SceneArt({ id, on }: { id: SceneId; on: boolean }) {
   return (
     <>
-    {id === "soltar" ? (
-    <svg className={"scene scene-" + id} viewBox="0 0 200 200">
-      <g>
-          {/* Cada frase se escribe letra por letra, se queda un momento para leerse y después
-              sus letras se sueltan en el mismo orden y suben meciéndose hasta tu luz.
-              Cada letra va en su propio lugar fijo, así nada se superpone. */}
-          {WELCOME.released.map((phrase, i) => {
-            // Mismo ritmo para las tres y en cascada (de arriba hacia abajo): las letras que suben nunca cruzan una frase que se está leyendo.
-            const dur = 15, start = 1.2 + i * 1.7, y = 104 + i * 24;
-            const xs = glyphCenters(phrase, 96);
-            return (
-              <g key={phrase} style={{ ["--dur" as string]: `${dur}s` }}>
-                {[...phrase].map((ch, k) => {
-                  if (ch === " ") return null;
-                  const x = xs[k]!;
-                  return (
-                    <text key={k} className="sc-glyph" x={x.toFixed(1)} y={y} textAnchor="middle"
-                      style={{
-                        animationDelay: `${(start + k * 0.14).toFixed(2)}s`,
-                        // Suben hacia tu luz pero cada una por su lado, abiertas en abanico: no se amontonan.
-                        ["--tx" as string]: `${((LIGHT.x - x) * 0.5 + (k - phrase.length / 2) * 1.6).toFixed(1)}px`, ["--ty" as string]: `${((LIGHT.y - y) * 0.7 - (k % 3) * 4).toFixed(1)}px`,
-                        ["--sx" as string]: `${(k % 2 ? 1 : -1) * (2 + (k % 4))}px`,
-                      }}>{ch}</text>
-                  );
-                })}
-              </g>
-            );
-          })}
-      </g>
-    </svg>
-    ) : <SceneCanvas id={id} on={on} />}
+    <SceneCanvas id={id} on={on} />
     {/* Las otras almas son la misma luz viva que la tuya (canvas), no un dibujo aparte. Van encima del hilo. */}
     {id === "compania" && (
       <div className="kin">

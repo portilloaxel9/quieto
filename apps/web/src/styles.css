@@ -99,7 +99,9 @@ textarea::placeholder { color: var(--faint); }
 .out { height: 34vh; overflow: visible; font: 300 17px/1.7 Figtree, system-ui, sans-serif; color: var(--niebla); pointer-events: none; overflow-wrap: anywhere; }
 .out-line { display: block; white-space: pre-wrap; }
 .out-word { display: inline-block; white-space: nowrap; }
-.out-ch { display: inline-block; will-change: transform, opacity; }
+.out-ch { display: inline-block; }
+/* Los granos de Soltar: un canvas encima de todo, que no recibe toques. */
+.dissolve { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30; }
 .link { align-self: flex-start; background: none; border: 0; padding: 0 2px; color: var(--dim); font-size: 14px; }
 .look { display: flex; flex-direction: column; gap: 14px; }
 .look label { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--dim); }
@@ -127,7 +129,8 @@ textarea::placeholder { color: var(--faint); }
 .mod-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--profundidad); }
 .mod-row p { margin: 0; flex: 1; }
 .mod-row button { min-height: 36px; font-size: 13px; padding: 0 12px; }
-.fly { position: fixed; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--core); filter: blur(1.2px); box-shadow: 0 0 18px 4px rgba(169,184,255,.35); pointer-events: none; opacity: 0; z-index: 8; will-change: transform, opacity; }
+/* Las luces que viajan (chispas, luciérnaga) se pintan en un canvas encima: lib/glowFlight.ts. */
+.flight { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 8; }
 
 /* ayuda */
 /* Dos luces juntas (Ayuda) o la tuya sola (Personalizar): las mismas almas vivas del canvas. */
@@ -208,45 +211,38 @@ textarea::placeholder { color: var(--faint); }
 .kin-soul .mini { width: 100%; height: 100%; }
 @keyframes scDrift { 0%, 100% { translate: 0 0; } 23% { translate: 2.5px -3px; } 49% { translate: -1.5px -4.5px; } 74% { translate: -3px 1.5px; } }
 
-/* Descansar, Salas y Compañía se dibujan en vivo en un canvas (components/SceneCanvas.tsx). */
+/* Las cuatro escenas se dibujan en vivo en un canvas (components/SceneCanvas.tsx). */
 .scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-/* Soltar: cada letra entra suave, la frase se queda para leerse y después cada letra sube meciéndose hasta tu luz. */
-.sc-glyph { font-family: Figtree, system-ui, sans-serif; font-weight: 300; font-size: 9px; fill: var(--claro); opacity: 0;
-  transform-box: fill-box; transform-origin: center; animation: scMote var(--dur, 10s) ease-in-out infinite both; }
-@keyframes scMote {
-  0% { opacity: 0; translate: 0 1.5px; scale: 1; }
-  5% { opacity: .78; translate: 0 0; }
-  50% { opacity: .78; translate: 0 0; scale: 1; }
-  57% { opacity: .85; translate: 0 -4px; }
-  68% { opacity: .5; translate: calc(var(--tx) * .4 + var(--sx)) calc(var(--ty) * .45); scale: .85; }
-  78% { opacity: .18; translate: calc(var(--tx) * .75 - var(--sx) * .5) calc(var(--ty) * .78); scale: .65; }
-  84%, 100% { opacity: 0; translate: var(--tx) var(--ty); scale: .5; }
-}
 
 
 /* Bienvenida: transiciones orgánicas.
    Tu alma es el hilo: viaja de una escena a otra en vez de desaparecer.
    Las escenas y los textos se superponen al cambiar (el que sale empieza antes),
    con curvas suaves y un poco de desenfoque, como algo que se enfoca y se desenfoca. */
-.me { transition: opacity 3.5s ease, translate 4.2s cubic-bezier(.45,.05,.2,1), scale 4.2s cubic-bezier(.45,.05,.2,1); }
+/* Tu alma viaja en arco, no en línea recta: lo horizontal (.me) y lo vertical (.me-y) van con curvas distintas. */
+.me { transition: opacity 3.5s ease, translate 4.2s cubic-bezier(.45,.05,.2,1); }
+.me-y { position: absolute; inset: 0; display: grid; place-items: center;
+  transition: translate 4.2s cubic-bezier(.3,0,.15,1), scale 4.2s cubic-bezier(.45,.05,.2,1); }
 /* En cada escena, tu alma viaja a su lugar en el dibujo; al final vuelve al centro y crece. */
-.me[data-at="apagar"] { translate: 0 -4%; scale: .5; }
-.me[data-at="soltar"] { translate: 25% -27%; scale: .3; }
+.me[data-at="apagar"] .me-y { translate: 0 -4%; scale: .5; }
+.me[data-at="soltar"] { translate: 25% 0; }
+.me[data-at="soltar"] .me-y { translate: 0 -27%; scale: .3; }
 .me.on[data-at="soltar"] { opacity: .8; }
-.me[data-at="salas"] { translate: 32% 21%; scale: .28; }
+.me[data-at="salas"] { translate: 32% 0; }
+.me[data-at="salas"] .me-y { translate: 0 21%; scale: .28; }
 .me.on[data-at="salas"] { opacity: .85; }
-.me[data-at="compania"] { translate: -19% -9%; scale: .45; }
+.me[data-at="compania"] { translate: -19% 0; }
+.me[data-at="compania"] .me-y { translate: 0 -9%; scale: .45; }
 
-.layer { position: absolute; inset: 0; opacity: 0; filter: blur(8px); translate: 0 10px; pointer-events: none;
-  transition: opacity 1.8s ease, filter 1.8s ease, translate 2.6s cubic-bezier(.22,.61,.36,1); }
-.layer.on { opacity: 1; filter: blur(0); translate: 0 0;
-  transition: opacity 2.6s ease 1s, filter 2.6s ease 1s, translate 3.4s cubic-bezier(.22,.61,.36,1) 1s; }
+.layer { position: absolute; inset: 0; opacity: 0; translate: 0 10px; scale: .985; pointer-events: none;
+  transition: opacity 1.8s ease, scale 2.6s cubic-bezier(.22,.61,.36,1), translate 2.6s cubic-bezier(.22,.61,.36,1); }
+.layer.on { opacity: 1; translate: 0 0; scale: 1;
+  transition: opacity 2.6s ease 1s, scale 3.4s cubic-bezier(.22,.61,.36,1) 1s, translate 3.4s cubic-bezier(.22,.61,.36,1) 1s; }
 
-.w1 { filter: blur(4px); translate: 0 6px;
-  transition: opacity 1.4s ease, filter 1.4s ease, translate 1.8s cubic-bezier(.22,.61,.36,1); }
-.w1.on { filter: blur(0); translate: 0 0;
-  transition: opacity 2.2s ease 1.1s, filter 2.2s ease 1.1s, translate 2.6s cubic-bezier(.22,.61,.36,1) 1.1s; }
+.w1 { translate: 0 6px;
+  transition: opacity 1.4s ease, translate 1.8s cubic-bezier(.22,.61,.36,1); }
+.w1.on { translate: 0 0;
+  transition: opacity 2.2s ease 1.1s, translate 2.6s cubic-bezier(.22,.61,.36,1) 1.1s; }
 .w1 .w2 { opacity: 0; transition: opacity 1.2s ease; }
 .w1.on .w2 { opacity: 1; transition: opacity 2.4s ease 2.4s; }
 
@@ -281,7 +277,6 @@ textarea::placeholder { color: var(--faint); }
 @keyframes stageDrift { 0%, 100% { translate: 0 0; } 33% { translate: 3px -4px; } 66% { translate: -4px 2px; } }
 /* Con movimiento reducido nada se desplaza, pero la luz de las almas sigue latiendo apenas (solo brillo). */
 @media (prefers-reduced-motion: reduce) {
-  .sc-glyph { opacity: .7; }
 }
 
 /* Las tres escenas ocupan el mismo lugar, sin bordes dibujados. */
@@ -298,7 +293,7 @@ textarea::placeholder { color: var(--faint); }
 .soltar .main-text { opacity: calc(1 - var(--hold) * .15); }
 /* Lo demás no se saca del lugar mientras se suelta: se apaga, y vuelve después. */
 .calm-hide { transition: opacity 1.6s ease, filter 1.6s ease; }
-.releasing .calm-hide { opacity: 0; filter: blur(3px); pointer-events: none; }
+.releasing .calm-hide { opacity: 0; pointer-events: none; }
 /* Mientras las letras suben, el título y la salida se apagan (al 35%, como en modo quieto): las letras no se cruzan con el texto. */
 .soltar.releasing .head { opacity: .35; }
 .hold-hint { opacity: 0; transition: opacity .8s ease; }
@@ -358,8 +353,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 
 /* ---- Movimiento ----
    Todo lo que aparece entra despacio y desacelerando (ease-out): nada se corta ni salta. */
-@keyframes softIn { from { opacity: 0; translate: 0 6px; filter: blur(6px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
-@keyframes fadeIn { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
+@keyframes softIn { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@keyframes fadeIn { from { opacity: 0; translate: 0 3px; } to { opacity: 1; translate: 0 0; } }
 /* Cada pantalla entra apenas, sin el corte seco de un cambio de página. */
 .view { animation: softIn .7s cubic-bezier(.22, .61, .36, 1) backwards; }
 /* "Inhalá" / "Exhalá" y las frases de Anclar se funden en vez de reemplazarse. */
@@ -384,7 +379,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .logo-q.alive { animation: qIn 2.4s cubic-bezier(.22, .61, .36, 1) both; }
 .logo-q.alive .q-light { animation: qBreath 10s ease-in-out infinite var(--sync, 0s); }
 .logo-q.alive .q-halo { animation: qHalo 10s ease-in-out infinite var(--sync, 0s); }
-@keyframes qIn { from { opacity: 0; filter: blur(8px); transform: translateY(6px) scale(.94); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes qIn { from { opacity: 0; transform: translateY(6px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes qBreath { 0%, 100% { opacity: .55; } 40% { opacity: 1; } }
 @keyframes qHalo { 0%, 100% { opacity: .28; } 40% { opacity: .6; } }
 .app.loading { justify-content: center; align-items: center; }
@@ -512,22 +507,10 @@ h1[tabindex="-1"]:focus { outline: none; }
 .sky button:not(.me) { animation: wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal), lightIn 2.6s ease-out backwards; }
 .sky .leaving { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; display: grid; place-items: center; pointer-events: none; animation: wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal), lightOut 3s ease-in forwards; }
 .sky .leaving .mini { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
-@keyframes lightIn { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: blur(0); } }
-@keyframes lightOut { from { opacity: 1; } to { opacity: 0; filter: blur(6px); } }
-/* La chispa que viaja entre dos luces de quieto: una curva lenta, que nace y se apaga. */
-.sky .spark { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(223,227,238,.95) 0%, rgba(169,184,255,.55) 45%, rgba(169,184,255,0) 100%);
-  box-shadow: 0 0 10px 3px rgba(169,184,255,.35);
-  animation: sparkGo 2.6s ease-in-out forwards; }
-@keyframes sparkGo {
-  0% { left: var(--x1); top: var(--y1); opacity: 0; }
-  15% { opacity: 1; }
-  50% { top: calc((var(--y1) + var(--y2)) / 2 - 8%); }
-  85% { opacity: 1; }
-  100% { left: var(--x2); top: var(--y2); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .sky .spark { display: none; } .sky button { transition: none; } }
-.after-help { font-size: 13px; margin-top: -6px; }
+@keyframes lightIn { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
+@keyframes lightOut { from { opacity: 1; scale: 1; } to { opacity: 0; scale: .8; } }
+@media (prefers-reduced-motion: reduce) { .sky button { transition: none; } }
+.after-help { font-size: 13px; margin-top: -6px; align-self: center; text-align: center; }
 
 /* Inicio vivo y tranquilo. */
 .home-view { position: relative; }
@@ -537,7 +520,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .tag-pair { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .moment { color: var(--dim); font-size: 14px; margin: 0; opacity: .85; animation: fadeUp 1.6s ease-out both; }
 .others-now { font-size: 13px; color: var(--dim); }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); filter: blur(3px); } to { opacity: .85; transform: none; filter: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: .85; transform: none; } }
 
 /* Lo que responde a un toque responde enseguida: los botones se hunden apenas y se iluminan, nada más. */
 button { transition: border-color .4s, color .4s, opacity .6s, box-shadow .4s, transform .18s ease-out; }
@@ -548,7 +531,6 @@ button:active:not(:disabled) { transform: scale(.97); }
   button:active:not(:disabled) { transform: none; }
   .moment { animation: none; }
 }
-.sky .spark.fast { animation-duration: 1.2s; }
 /* Una línea cerrada a esta hora no se atenúa (el texto tiene que leerse igual): va última y con aviso. */
 .night-note { color: var(--claro); margin: 4px 0 0; }
 .welcome-exits { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; }
