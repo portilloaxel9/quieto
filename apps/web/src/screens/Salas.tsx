@@ -175,7 +175,7 @@ function Nota({ n, showTopic, open, onToggle, linked, s, toast, onNeedAccount }:
               <div className="leave-row"><span className="small">{T.replyInfo}</span><button onClick={send} disabled={!text.trim()}>{T.send}</button></div>
             </div>
           ) : (
-            <button className="link quiet-link" onClick={onNeedAccount}>{T.needAccount}</button>
+            <button className="link quiet-link" onClick={onNeedAccount}>{T.needAccountReply}</button>
           )}
           <details className="care">
             <summary className="small">{T.careTitle}</summary>

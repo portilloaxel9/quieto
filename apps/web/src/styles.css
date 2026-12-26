@@ -605,3 +605,16 @@ button:active:not(:disabled) { transform: scale(.97); }
 .te-respondieron { display: flex; flex-direction: column; gap: 8px; }
 .te-respondieron .small { margin: 0; text-align: center; }
 .share-btn { align-self: center; }
+
+/* Descansar: una sola fila de acciones tranquilas. */
+.quiet-row { display: flex; justify-content: center; gap: 22px; min-height: 44px; align-items: center; }
+.quiet-row .link { align-self: auto; font-size: 14px; color: var(--dim); min-height: 44px; padding: 0 4px; }
+/* Terminar es una salida: como Volver, nunca baja de 35% en modo quieto. */
+.quiet .quiet-row { opacity: .35; }
+/* Ayuda: el número nunca se corta ni toca el borde; el nombre de la línea se acomoda. */
+.line > span { min-width: 0; flex: 1; }
+.line b { flex: none; }
+/* Compañía: los avisos chicos debajo del cielo, juntos. */
+.sky-notes { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.sky-notes p { margin: 0; }
+.under-box { margin: -6px 0 0; }

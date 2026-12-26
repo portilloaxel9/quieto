@@ -227,9 +227,11 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
             style={{ ["--x1" as string]: `${spark.x1}%`, ["--y1" as string]: `${spark.y1}%`, ["--x2" as string]: `${spark.x2}%`, ["--y2" as string]: `${spark.y2}%` }} />
         )}
       </div>
-      <p className="pres">{!c.live ? UI.compania.offline : people <= 1 && house.length ? UI.compania.onlyHouse : presenceLabel(people)}</p>
-      {lights.length > 1 && <p className="small">{UI.compania.tap}</p>}
-      {house.length > 0 && <p className="small">{UI.compania.house}</p>}
+      <div className="sky-notes">
+        <p className="pres">{!c.live ? UI.compania.offline : people <= 1 && house.length ? UI.compania.onlyHouse : presenceLabel(people)}</p>
+        {lights.length > 1 && <p className="small">{UI.compania.tap}</p>}
+        {house.length > 0 && <p className="small">{UI.compania.house}</p>}
+      </div>
       {writeTo !== null && (
         <div className="write-to fade-in">
           <p className="small">{T.writeHint}</p>

@@ -121,6 +121,8 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cue, running, mode, voice]);
 
+  // Terminar: el sonido se va despacio y queda la frase de cierre.
+  const stop = () => { ambience.fadeOut(3); setSound(null); setQuiet(false); setAdjust(false); setCue(SESSION_END); };
   const save = (v: Partial<Remembered>) => remember({ sound: chosen, minutes, vibe, voice, ...v });
   const pick = (s: Sound) => { ambience.play(s); setSound(s); setChosen(s); save({ sound: s }); };
   const pickMinutes = (m: number) => { setMinutes(m); save({ minutes: m }); };
@@ -146,18 +148,20 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
           ? <div key={cue} className={"cue" + (mode === "anclar" ? " long" : "")}>{cue}</div>
           : <button className="main start" onClick={() => pick(chosen)}>{Icon[chosen]}{UI.apagar.start}</button>}
       </div>
-      {/* Dormir a un toque, sin tener que abrir Ajustar. */}
-      {!running && mode !== "dormir" && (
-        <button className="link sleep-start" onClick={() => { chooseMode("dormir"); pick(chosen); }}>{UI.apagar.sleepStart}</button>
-      )}
       {!running && cue && <p className="pres fade-in">{cue}</p>}
       <p className="pres ctrl">{breathingWithLabel(peers)}</p>
-      {/* Mientras suena, el botón guarda su lugar (invisible) para que nada salte. */}
-      <button className={"link adjust-toggle" + (running ? " held" : "")} aria-expanded={running || adjust} aria-controls="ajustes"
-        onClick={() => setAdjust(!adjust)} tabIndex={running ? -1 : 0} aria-hidden={running || undefined}>
-        {adjust ? UI.apagar.hideAdjust : UI.apagar.adjust}
-      </button>
-      <div id="ajustes" className={"adjust" + (running || adjust ? " open" : "")} hidden={!running && !adjust}>
+      {/* Una fila de acciones tranquilas, siempre en el mismo lugar: antes de empezar, "Para dormir" y "Ajustar";
+          mientras suena, "Ajustar" y "Terminar". Los ajustes solo se abren si los pedís. */}
+      <div className="quiet-row ctrl">
+        {!running && mode !== "dormir" && (
+          <button className="link" onClick={() => { chooseMode("dormir"); pick(chosen); }}>{UI.apagar.sleepStart}</button>
+        )}
+        <button className="link" aria-expanded={adjust} aria-controls="ajustes" onClick={() => setAdjust(!adjust)}>
+          {adjust ? UI.apagar.hideAdjust : UI.apagar.adjust}
+        </button>
+        {running && <button className="link" onClick={stop}>{UI.apagar.stop}</button>}
+      </div>
+      <div id="ajustes" className={"adjust" + (adjust ? " open" : "")} hidden={!adjust}>
       <div className="ctrl modes">
         {(["respirar", "anclar", "dormir"] as const).map((m) => (
           <button key={m} aria-pressed={mode === m} onClick={() => chooseMode(m)}>{UI.apagar.modes[m]}</button>

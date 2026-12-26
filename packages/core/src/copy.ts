@@ -142,7 +142,7 @@ export function breathingWithLabel(count: number): string {
  * Una idea por línea, y solo las líneas que hacen falta.
  */
 export const UI = {
-  apagar: { title: "Descansar", sub: "Respirá. Todo baja.", hint: "Si respirar te incomoda, probá Anclar.", start: "Empezar", adjust: "Ajustar", hideAdjust: "Listo", vibe: "Vibración", voice: "Voz", nowSub: "Estoy acá. Respirá conmigo.", modes: { respirar: "Respirar", anclar: "Anclar", dormir: "Dormir" }, sleepSub: "Podés bloquear el teléfono. El sonido sigue.", sleepHint: "Tocá la pantalla para ver los controles.", sleepStart: "Para dormir" },
+  apagar: { title: "Descansar", sub: "Respirá. Todo baja.", hint: "Si respirar te incomoda, probá Anclar.", start: "Empezar", adjust: "Ajustar", hideAdjust: "Listo", vibe: "Vibración", voice: "Voz", nowSub: "Estoy acá. Respirá conmigo.", modes: { respirar: "Respirar", anclar: "Anclar", dormir: "Dormir" }, sleepSub: "Podés bloquear el teléfono. El sonido sigue.", sleepHint: "Tocá la pantalla para ver los controles.", sleepStart: "Para dormir", stop: "Terminar" },
   ahora: { button: "Necesito bajar ahora" },
   soltar: { title: "Soltar", sub: "Escribí lo que te pesa.", placeholder: "Acá podés soltarlo…", privacy: "No se guarda.", hold: "Mantené apretado para soltarlo.", label: "Lo que te pesa" },
   compania: {
@@ -249,7 +249,7 @@ export const UI = {
     saved: "Guardado en este dispositivo.",
     clear: "Borrar mi plan",
     cleared: "Tu plan se borró.",
-    lines: "Y si hace falta, estas líneas atienden siempre:",
+    lines: "Y si hace falta, estas líneas:",
     people: "A quién puedo pedirle ayuda",
     personName: "Nombre",
     personTel: "Teléfono",
@@ -291,6 +291,7 @@ export const UI = {
     leaveIn: "Se publica en",
     leaveAnywhere: "Todas las salas",
     needAccount: "Para escribir o responder, entrá con Google. Leer, podés siempre.",
+    needAccountReply: "Para responder, entrá con Google.",
     unavailable: "Las salas todavía no están disponibles. Mientras, están las notas de quieto.",
     yours: "Te respondieron",
     yoursNote: "Respuestas a tus notas que todavía no viste.",

@@ -144,6 +144,8 @@ export function Soltar({ onBack, onHelp, topics = [] }: { onBack: () => void; on
             <div className="out" ref={out} aria-hidden="true"><Letters text={releasing} /></div>
           )}
         </div>
+        {/* Lo que tranquiliza va pegado a donde escribís. */}
+        <p className="small under-box">{UI.soltar.privacy}</p>
         {/* Mientras se suelta, nada se saca del lugar: solo se apaga. Así nada salta. */}
         <button className="link look-toggle calm-hide" aria-expanded={look} onClick={() => setLook(!look)} disabled={busy}>
           {look ? "Ocultar preguntas" : "Mirarlo antes de soltarlo"}
@@ -168,7 +170,6 @@ export function Soltar({ onBack, onHelp, topics = [] }: { onBack: () => void; on
         <p className={"small hold-hint" + (hasText && !busy ? " on" : "")} id="hold-hint">{UI.soltar.hold}</p>
         <p key={after} className="after fade-in">{after}</p>
         {after && <button className="link quiet-link after-help fade-in" onClick={onHelp}>{AFTER_RELEASE_HELP}</button>}
-        <p className="small">{UI.soltar.privacy}</p>
       </div>
     </section>
   );
