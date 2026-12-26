@@ -618,3 +618,11 @@ button:active:not(:disabled) { transform: scale(.97); }
 .sky-notes { display: flex; flex-direction: column; gap: 4px; align-items: center; }
 .sky-notes p { margin: 0; }
 .under-box { margin: -6px 0 0; }
+
+/* Centrado vertical. Las pantallas cortas (Ayuda, entrar con cuenta) se centran en el espacio que queda debajo del título;
+   si el contenido no entra, los márgenes automáticos valen 0 y se ve desde arriba, como siempre. */
+.view.centered > .head + * { margin-top: auto; }
+.view.centered > :last-child { margin-bottom: auto; }
+/* Descansar no se centra con márgenes automáticos: al abrir Ajustar se movería todo. El alma baja un poco desde el título,
+   así respirar queda en el medio de la pantalla, y lo que se abre crece hacia abajo sin mover nada. */
+.view.apagar > .soul { margin-top: clamp(0px, 9dvh, 110px); }

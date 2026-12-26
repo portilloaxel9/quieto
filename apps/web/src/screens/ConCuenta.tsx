@@ -21,7 +21,7 @@ export function ConCuenta({ what, onBack, session, onLegal }: {
     setBusy(false);
   };
   return (
-    <section className="view con-cuenta">
+    <section className="view con-cuenta centered">
       <Header title={copy.title} subtitle={UI.conCuenta.sub} onBack={onBack} />
       <div className="con-cuenta-soul" aria-hidden="true"><MiniSoul me /></div>
       <p className="soft">{copy.body}</p>

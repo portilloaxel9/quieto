@@ -7,7 +7,7 @@ export function Ayuda({ onBack, onPlan }: { onBack: () => void; onPlan?: () => v
   const hour = argentinaHour();
   const help = helpLinesAt(hour);
   return (
-    <section className="view">
+    <section className="view centered">
       <Header title={UI.ayuda.title} subtitle={UI.ayuda.sub} onBack={onBack} />
       <div className="two" aria-hidden="true"><span><MiniSoul me /></span><span><MiniSoul /></span></div>
       <p className="soft">{UI.ayuda.body}</p>

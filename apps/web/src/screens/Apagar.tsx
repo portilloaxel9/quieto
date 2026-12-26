@@ -139,7 +139,7 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
   }, [now]);
 
   return (
-    <section className={"view" + (quiet ? " quiet" : "") + (mode === "dormir" ? " night" : "")}>
+    <section className={"view apagar" + (quiet ? " quiet" : "") + (mode === "dormir" ? " night" : "")}>
       <Header title={UI.apagar.title} subtitle={now ? UI.apagar.nowSub : mode === "dormir" ? UI.apagar.sleepSub : UI.apagar.sub} onBack={onBack} onHelp={onHelp} />
       <Soul breathing={running && mode !== "anclar"} dim={mode === "anclar"} lit={lit} delay={delay} />
       {/* Empezar y la frase ocupan el mismo lugar: al arrancar, nada salta. */}
