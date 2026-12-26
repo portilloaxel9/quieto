@@ -1,6 +1,6 @@
 # quieto para Android
 
-La app de Android es la misma web de https://quieto-7zd.pages.dev, empaquetada como **Trusted Web Activity** con [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap). Abre a pantalla completa, sin barra de direcciones, y se actualiza sola con cada deploy de la web: solo hay que publicar una versión nueva en Play cuando cambia algo de acá (nombre, ícono, colores, atajos).
+La app de Android es la misma web de https://quieto.ar, empaquetada como **Trusted Web Activity** con [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap). Abre a pantalla completa, sin barra de direcciones, y se actualiza sola con cada deploy de la web: solo hay que publicar una versión nueva en Play cuando cambia algo de acá (nombre, ícono, colores, atajos).
 
 - Paquete: `ar.quieto.app` (no se puede cambiar una vez publicado).
 - Atajo del ícono: "Necesito bajar ahora" (`/?ahora`).
@@ -36,5 +36,5 @@ Para que Android confíe en la web y la abra sin barra de direcciones, `apps/web
 
 1. Crear la cuenta de desarrollador (USD 25, una sola vez) en https://play.google.com/console.
 2. Crear la app "quieto" y subir `quieto.aab` a una prueba interna.
-3. Completar la ficha: descripción, capturas, ícono 512, imagen destacada 1024×500, categoría (Salud y bienestar), clasificación de contenido, seguridad de los datos y la política de privacidad (https://quieto-7zd.pages.dev/privacidad).
+3. Completar la ficha: descripción, capturas, ícono 512, imagen destacada 1024×500, categoría (Salud y bienestar), clasificación de contenido, seguridad de los datos y la política de privacidad (https://quieto.ar/privacidad).
 4. Sumar la huella de Play a `assetlinks.json` (ver arriba) y probar la app instalada desde Play.
