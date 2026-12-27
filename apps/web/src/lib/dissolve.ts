@@ -12,8 +12,7 @@
  * - Al subir pasan de Niebla a Luz y se apagan antes de llegar: no desaparecen de golpe.
  *   Son planos, como la marca: sin brillos ni degradés.
  *
- * Todo es una función del tiempo (sin estado), así la misma ola sirve para la pantalla de
- * Soltar y para la escena de la Bienvenida, que la repite.
+ * Todo es una función del tiempo (sin estado): dibujar un cuadro es preguntar dónde está cada grano.
  */
 import { noise1 } from "./soulLight";
 

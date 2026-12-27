@@ -160,122 +160,13 @@ textarea::placeholder { color: var(--faint); }
 .intro-in { opacity: 0; animation: introIn 1.4s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { .intro-in { opacity: 1; } }
 
-/* Bienvenida: las almas de ahora, el mar opcional y la pregunta */
-
-/* bienvenida: presentación de almas */
-.welcome-v { position: relative; flex: 1; min-height: calc(100dvh - 48px); display: grid; grid-template-rows: 1fr auto auto; align-items: center; justify-items: center; gap: 18px; transition: opacity 1.1s ease; }
-.welcome-v.leaving { opacity: 0; }
-.stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-.stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #c9d1ff; opacity: .12; animation: twinkle 8s ease-in-out infinite; }
-@keyframes twinkle { 0%, 100% { opacity: .06; } 50% { opacity: .24; } }
+/* ---- Bienvenida ---- */
 .sea-ico { position: absolute; top: 0; right: 0; width: 44px; padding: 0; border: 0; background: none; color: var(--faint); display: grid; place-items: center; z-index: 2; }
 .sea-ico[aria-pressed="true"] { color: var(--luz); box-shadow: none; }
-/* En pantallas bajas (iPhone SE, notebooks) el escenario se achica con el alto: así la Bienvenida no se corta ni scrollea. */
-.stage { position: relative; width: min(86vw, 360px, 40dvh); aspect-ratio: 1; z-index: 1; }
-.me { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity 3.5s ease; }
-.me.on { opacity: 1; }
-.me .soul { width: 62%; }
-.peer { position: absolute; width: 0; height: 0; opacity: 0; animation: soulIn 4s ease-out var(--in, 0s) forwards, wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal); }
-@keyframes soulIn { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
-.words { position: relative; width: 100%; min-height: 4.6em; z-index: 1; }
-.w1 { position: absolute; inset: 0; margin: 0; text-align: center; color: var(--claro); font-size: 19px; opacity: 0; transition: opacity 2s ease; display: flex; flex-direction: column; gap: 6px; align-items: center; }
-.w1.on { opacity: 1; }
-.w2 { font-size: 14px; color: var(--dim); min-height: 1.4em; }
-.foot { display: grid; gap: 10px; justify-items: center; z-index: 1; padding-bottom: 8px; }
 .fade-late { opacity: 0; transition: opacity 2.5s ease; pointer-events: none; }
 .fade-late.on { opacity: 1; pointer-events: auto; }
 .quiet-link { color: var(--faint); font-size: 13px; } /* tenue pero legible: --faint da 5:1 sobre Noche (con opacidad bajaba de 4,5:1) */
-@media (prefers-reduced-motion: reduce) { .peer, .me, .w1.on, .fade-late.on { opacity: 1; } }
-.me-mark { position: absolute; top: 12px; left: 50%; translate: -50% 0; opacity: 0; transition: opacity 3.5s ease; z-index: 1; }
-.me-mark.on { opacity: .7; }
-
-/* Bienvenida: invitación a guardar la luz con Google, sin esconder la otra opción */
-.invite { display: grid; gap: 10px; justify-items: center; width: min(100%, 320px); }
-.invite .main { width: 100%; justify-content: center; }
 .main.ghost { background: transparent; }
-
-/* Bienvenida: escenas que cuentan cada espacio (ilustración, no personas) */
-.scene-stage { display: grid; place-items: center; }
-.scene { width: 100%; height: 100%; overflow: visible; }
-.sc-line { fill: none; stroke: var(--niebla); stroke-width: 1.2; stroke-linecap: round; opacity: .5; }
-.sc-drift { animation: scDrift 24s ease-in-out infinite; }
-/* Las otras almas de la escena de Compañía: canvas vivos encima del dibujo, que vagan despacio. */
-.kin { position: absolute; inset: 0; pointer-events: none; }
-.kin-soul { position: absolute; aspect-ratio: 1; animation: scDrift 24s ease-in-out infinite; }
-.kin-soul .mini { width: 100%; height: 100%; }
-@keyframes scDrift { 0%, 100% { translate: 0 0; } 23% { translate: 2.5px -3px; } 49% { translate: -1.5px -4.5px; } 74% { translate: -3px 1.5px; } }
-
-/* Las cuatro escenas se dibujan en vivo en un canvas (components/SceneCanvas.tsx). */
-.scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-
-/* Bienvenida: transiciones orgánicas.
-   Tu alma es el hilo: viaja de una escena a otra en vez de desaparecer.
-   Las escenas y los textos se superponen al cambiar (el que sale empieza antes),
-   con curvas suaves y un poco de desenfoque, como algo que se enfoca y se desenfoca. */
-/* Tu alma viaja en arco, no en línea recta: lo horizontal (.me) y lo vertical (.me-y) van con curvas distintas. */
-.me { transition: opacity 3.5s ease, translate 4.2s cubic-bezier(.45,.05,.2,1); }
-.me-y { position: absolute; inset: 0; display: grid; place-items: center;
-  transition: translate 4.2s cubic-bezier(.3,0,.15,1), scale 4.2s cubic-bezier(.45,.05,.2,1); }
-/* En cada escena, tu alma viaja a su lugar en el dibujo; al final vuelve al centro y crece. */
-.me[data-at="apagar"] .me-y { translate: 0 -4%; scale: .5; }
-.me[data-at="soltar"] { translate: 25% 0; }
-.me[data-at="soltar"] .me-y { translate: 0 -27%; scale: .3; }
-.me.on[data-at="soltar"] { opacity: .8; }
-.me[data-at="salas"] { translate: 32% 0; }
-.me[data-at="salas"] .me-y { translate: 0 21%; scale: .28; }
-.me.on[data-at="salas"] { opacity: .85; }
-.me[data-at="compania"] { translate: -19% 0; }
-.me[data-at="compania"] .me-y { translate: 0 -9%; scale: .45; }
-
-.layer { position: absolute; inset: 0; opacity: 0; translate: 0 10px; scale: .985; pointer-events: none;
-  transition: opacity 1.8s ease, scale 2.6s cubic-bezier(.22,.61,.36,1), translate 2.6s cubic-bezier(.22,.61,.36,1); }
-.layer.on { opacity: 1; translate: 0 0; scale: 1;
-  transition: opacity 2.6s ease 1s, scale 3.4s cubic-bezier(.22,.61,.36,1) 1s, translate 3.4s cubic-bezier(.22,.61,.36,1) 1s; }
-
-.w1 { translate: 0 6px;
-  transition: opacity 1.4s ease, translate 1.8s cubic-bezier(.22,.61,.36,1); }
-.w1.on { translate: 0 0;
-  transition: opacity 2.2s ease 1.1s, translate 2.6s cubic-bezier(.22,.61,.36,1) 1.1s; }
-.w1 .w2 { opacity: 0; transition: opacity 1.2s ease; }
-.w1.on .w2 { opacity: 1; transition: opacity 2.4s ease 2.4s; }
-
-/* El cielo se corre apenas con cada paso, como una cámara que baja muy despacio. */
-.stars { transition: translate 14s cubic-bezier(.45,.05,.2,1); }
-[data-step="made"] .stars { translate: 0 -6px; }
-[data-step="s0"] .stars { translate: 0 -12px; }
-[data-step="s1"] .stars { translate: 0 -18px; }
-[data-step="s2"] .stars { translate: 0 -24px; }
-[data-step="s3"] .stars { translate: 0 -30px; }
-[data-step="souls"] .stars { translate: 0 -36px; }
-
-/* Botonera de alto fijo: "Seguir" y Google se cruzan en el mismo lugar, así nada de arriba salta. */
-.foot-slot { position: relative; width: min(100%, 320px); height: 60px; }
-.slot-item { position: absolute; top: 0; left: 0; right: 0; margin: 0 auto; opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }
-.slot-item.on { opacity: 1; pointer-events: auto; transition: opacity 2.4s ease var(--at, .6s); }
-.foot-slot > button.slot-item { width: fit-content; }
-.skip { transition: opacity 1.6s ease; }
-.skip-slot { position: relative; display: grid; justify-items: center; }
-.skip-slot > .slot-item { width: fit-content; }
-.skip.gone { opacity: 0; pointer-events: none; }
-/* La botonera ocupa el ancho: si no, se achica al texto de la Ayuda y los botones se parten. */
-.welcome-v .foot { width: 100%; }
-.skip-slot { width: min(100%, 320px); }
-.foot-slot .main, .skip-slot button { white-space: nowrap; }
-/* "Entrar sin cuenta": un botón de verdad, pero más callado que Google. */
-.main.enter { width: 100%; min-height: 44px; justify-content: center; font-size: 14px; color: var(--dim); }
-.main.enter.on { opacity: 1; }
-
-/* Escenas vivas: nada se reinicia de golpe y todo se mueve un poco, a ritmos distintos. */
-.stage { animation: stageDrift 31s ease-in-out infinite; }
-@keyframes stageDrift { 0%, 100% { translate: 0 0; } 33% { translate: 3px -4px; } 66% { translate: -4px 2px; } }
-/* Con movimiento reducido nada se desplaza, pero la luz de las almas sigue latiendo apenas (solo brillo). */
-@media (prefers-reduced-motion: reduce) {
-}
-
-/* Las tres escenas ocupan el mismo lugar, sin bordes dibujados. */
-.stage-art { position: absolute; inset: 0; }
-
 /* Soltar: mientras se mantiene apretado, lo escrito se levanta y se aclara. */
 /* --hold va de 0 a 1 mientras se mantiene apretado. Registrada, puede volver a 0 con transición:
    si soltás antes, o cuando terminó de irse todo, la caja baja despacio en vez de caer de golpe. */
@@ -320,8 +211,6 @@ h1[tabindex="-1"]:focus { outline: none; }
 .help-top:hover, .help-top:focus-visible { color: var(--niebla); }
 
 /* ---- Por pantalla ---- */
-/* Bienvenida: un botón que todavía aparece, si recibe el foco con teclado, se muestra ya. */
-.slot-item.on:focus-visible, .slot-item.on:has(:focus-visible) { opacity: 1; transition-delay: 0s; }
 /* Inicio: "Tu luz" con su palabra, chica. */
 .your-light { width: 88px; display: flex; flex-direction: column; gap: 2px; align-items: center; color: var(--dim); }
 .your-light span { font-size: 13px; letter-spacing: .01em; white-space: nowrap; }
@@ -364,7 +253,6 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Luces chicas: canvas vivo (MiniSoul). El tamaño deja lugar al halo, que se apaga sin borde. */
 .mini { display: block; width: 64px; height: 64px; pointer-events: none; }
 .sky button .mini { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
-.peer .mini { position: absolute; left: -32px; top: -32px; }
 
 /* ---- La marca: dos luces cerca, con su espacio. Plana y de un color (Luz). ---- */
 .logo { display: block; overflow: visible; flex: none; fill: var(--luz); }
@@ -433,8 +321,6 @@ h1[tabindex="-1"]:focus { outline: none; }
 .legal .legal-part ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .inline-link { display: inline; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .inline-link:hover, .inline-link:focus-visible { color: var(--claro); }
-.welcome-v .consent { margin: 0; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }
-.welcome-v .consent.on { opacity: 1; pointer-events: auto; transition: opacity 2.4s ease var(--at, .6s); }
 .legal-links { margin: 0; }
 
 /* ---- Con cuenta (Compañía y Personalizar sin cuenta) ---- */
@@ -585,3 +471,40 @@ button:active:not(:disabled) { transform: scale(.97); }
 /* Descansar no se centra con márgenes automáticos: al abrir Ajustar se movería todo. El alma baja un poco desde el título,
    así respirar queda en el medio de la pantalla, y lo que se abre crece hacia abajo sin mover nada. */
 .view.apagar > .soul { margin-top: clamp(0px, 9dvh, 110px); }
+
+/* ---- Bienvenida: dos momentos ----
+   La marca se arma y respira una vez con vos (canvas, components/MarkIntro.tsx); después, una sola pantalla
+   para entrar. Todo entra desfasado (--i), sube apenas y frena largo; nada rebota ni se desenfoca. */
+.wv { position: relative; flex: 1; min-height: calc(100dvh - 48px); display: grid; grid-template-rows: 1fr auto; justify-items: center; transition: opacity .9s ease; }
+.wv.leaving { opacity: 0; }
+.wv-mark { position: absolute; left: 50%; top: 36%; width: min(73vw, 308px, 42dvh); aspect-ratio: 1; translate: -50% -50%;
+  transition: top 1.6s cubic-bezier(.22, 1, .36, 1), width 1.6s cubic-bezier(.22, 1, .36, 1); z-index: 1; }
+.wv.final .wv-mark { top: 11%; width: min(31vw, 118px, 17dvh); }
+.wv-canvas { width: 100%; height: 100%; display: block; }
+.wv-intro { position: absolute; left: 0; right: 0; top: calc(36% + min(26vw, 110px, 15dvh) + 26px); display: grid; justify-items: center; gap: 14px; transition: opacity .8s ease; }
+.wv.final .wv-intro { opacity: 0; pointer-events: none; }
+.wv-line { grid-area: 1 / 1; margin: 0; font-size: 20px; color: var(--claro); text-align: center; opacity: 0; translate: 0 8px;
+  transition: opacity 1.2s ease, translate 1.6s cubic-bezier(.22, 1, .36, 1); }
+.wv-line.on { opacity: 1; translate: 0 0; transition-delay: .3s; }
+.wv-cue { margin: 0; display: grid; font-size: 14px; letter-spacing: .08em; color: var(--dim); min-height: 1.5em; }
+.wv-cue span { grid-area: 1 / 1; text-align: center; opacity: 0; transition: opacity 1.2s ease; }
+.wv-cue span.on { opacity: 1; }
+.wv-final { align-self: center; width: min(100%, 360px); display: grid; gap: 22px; padding-top: calc(11% + 56px); pointer-events: none; }
+.wv.final .wv-final { pointer-events: auto; }
+.wv-head { text-align: center; display: grid; gap: 6px; }
+.wv-head h1 { margin: 0; font-size: 24px; font-weight: 300; color: var(--claro); }
+.wv-head p { margin: 0; font-size: 14px; color: var(--dim); }
+.wv-spaces { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.wv-spaces li { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border: 1px solid var(--profundidad); border-radius: 16px; }
+.wv-spaces b { display: block; font-weight: 400; font-size: 15px; color: var(--claro); }
+.wv-spaces small { display: block; font-size: 13px; color: var(--dim); }
+.wv-ico { width: 32px; height: 32px; flex: none; display: grid; place-items: center; color: var(--luz); }
+.wv-ico svg { width: 24px; height: 24px; }
+.wv-actions { display: grid; gap: 10px; justify-items: center; }
+.wv-actions .main { width: 100%; justify-content: center; }
+.wv-actions .consent { margin: 2px 0 0; text-align: center; }
+/* Desfasado: cada parte entra un poco después de la anterior, sube 10 px y frena largo. */
+.wv .st { opacity: 0; translate: 0 10px; transition: opacity .5s ease, translate .5s ease; }
+.wv.final .st { opacity: 1; translate: 0 0; transition: opacity 1s ease calc(.9s + var(--i, 0) * .09s), translate 1.2s cubic-bezier(.22, 1, .36, 1) calc(.9s + var(--i, 0) * .09s); }
+.wv-foot { display: grid; gap: 4px; justify-items: center; padding-bottom: 8px; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .wv.final .st, .wv-line.on { opacity: 1; translate: none; } }

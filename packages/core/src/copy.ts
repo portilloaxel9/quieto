@@ -81,22 +81,20 @@ export const LEGAL_LINKS = { consent: "Al entrar aceptás los", and: "y la", ter
 /** Primera vez: invita a quedarse, muestra que hay otras almas y pregunta sin apurar. */
 /** Bienvenida: casi sin palabras. Lo que calma son las almas, no el texto. */
 export const WELCOME = {
-  feel: "A veces todo pesa un poco más.",
-  feelSoft: "Y está bien que pase.",
-  made: "Por eso existe este lugar.",
-  madeSoft: "Para bajar un rato, sin tener que hacer nada.",
-  /** Lo que se puede hacer, contado con una animación cada uno. */
-  scenes: [
-    { id: "apagar", name: "Descansar", line: "Dejá que el mar respire con vos. También te acompaña a dormir." },
-    { id: "soltar", name: "Soltar", line: "Escribí lo que te pesa y miralo irse. Nadie lo lee." },
-    { id: "salas", name: "Salas", line: "Notas de quienes pasan por algo parecido. Se responden despacio, sin nombres." },
-    { id: "compania", name: "Compañía", line: "Luces que se acompañan, sin nombres. Si las dos quieren, se escriben despacio." },
-  ],
-  /** Lo que se escribe y se suelta en la escena de Soltar (ilustración, no se guarda nada). */
-  released: ["no paro de pensar", "no puedo dormir", "todo me pesa"],
-  next: "Seguir",
+  /** Mientras la marca se arma y respira una vez con vos. */
+  breathe: "Respirá con la luz.",
+  inhale: "Inhalá",
+  exhale: "Exhalá",
+  rest: "Acá no tenés que hacer nada.",
   /** Neutro y siempre cierto: las almas de verdad (o ninguna) las cuenta welcomeCompanyLabel. */
   notAlone: "Este lugar es para vos.",
+  /** Lo que hay adentro, en una línea cada uno. */
+  spaces: [
+    { id: "apagar", name: "Descansar", line: "Respirar o dormir con el mar" },
+    { id: "soltar", name: "Soltar", line: "Lo que pesa, sin que nadie lo lea" },
+    { id: "salas", name: "Salas", line: "Notas de quienes pasan por algo parecido" },
+    { id: "compania", name: "Compañía", line: "Luces que se acompañan, sin nombres" },
+  ],
   google: "Continuar con Google",
   googleFailed: "No se pudo ahora. Probá de nuevo en un momento.",
   /** solo en desarrollo, sin backend */
@@ -106,19 +104,6 @@ export const WELCOME = {
   help: HELP_LINK,
   /** Siempre visible, chico: para quien llega mal y no puede esperar el recorrido. */
   now: "Necesito bajar ahora",
-} as const;
-export const WELCOME_TIMING = {
-  selfAppears: 800,
-  feel: 2000,
-  made: 6500,
-  /** la primera escena, después de las dos frases */
-  scenes: 11500,
-  /** cuánto se deja ver cada escena antes de ofrecer "Seguir" */
-  sceneSettle: 3600,
-  /** entre una alma real y la siguiente */
-  soulStagger: 1400,
-  /** después de la última alma */
-  enterAfter: 2000,
 } as const;
 
 export function welcomeCompanyLabel(others: number): string {
