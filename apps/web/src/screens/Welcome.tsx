@@ -5,7 +5,7 @@ import { MarkIntro, INTRO } from "../components/MarkIntro";
 import { Ambience } from "../lib/audio";
 
 type Stage = "intro" | "final";
-type Line = "what" | "none" | "breathe" | "rest";
+type Line = "what" | "none";
 
 /**
  * Primera vez: dos momentos, nada más.
@@ -36,26 +36,18 @@ export function Welcome({ returning, onGoogle, onHelp, onNow, onEnter, others, o
   const reduce = useMemo(() => matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const [stage, setStage] = useState<Stage>(returning ? "final" : "intro");
   const [line, setLine] = useState<Line>("none");
-  const [cue, setCue] = useState<"" | "inhale" | "exhale">("");
   const [sea, setSea] = useState(true);
   const seaOn = useRef(true);
   const [leaving, setLeaving] = useState(false);
   const [googleFailed, setGoogleFailed] = useState(false);
   const ambience = useRef<Ambience | null>(null);
 
-  // El recorrido: la marca se arma mientras dice qué es quieto, invita a respirar, una respiración, y la frase de la casa.
+  // El recorrido, corto: la marca se arma mientras dice qué es quieto, y enseguida la pantalla para entrar.
   useEffect(() => {
     if (stage !== "intro") return;
     const at: [number, () => void][] = reduce
-      ? [[600, () => setLine("what")], [3800, () => setLine("breathe")], [6400, () => setLine("rest")], [9400, () => setStage("final")]]
-      : [
-          [1200, () => setLine("what")],
-          [5000, () => setLine("breathe")],
-          [INTRO.inhale, () => setCue("inhale")],
-          [INTRO.exhale, () => setCue("exhale")],
-          [INTRO.rested, () => { setCue(""); setLine("rest"); }],
-          [INTRO.rested + 3400, () => setStage("final")],
-        ];
+      ? [[400, () => setLine("what")], [3400, () => setStage("final")]]
+      : [[1200, () => setLine("what")], [INTRO.formed + 2600, () => setStage("final")]];
     const timers = at.map(([ms, f]) => setTimeout(f, ms));
     return () => timers.forEach(clearTimeout);
   }, [stage, reduce]);
@@ -111,17 +103,11 @@ export function Welcome({ returning, onGoogle, onHelp, onNow, onEnter, others, o
     <section className={"wv" + (final ? " final" : "") + (leaving ? " leaving" : "")}>
       <button className="sea-ico" aria-pressed={sea} aria-label={WELCOME.sea} title={WELCOME.sea} onClick={toggleSea}>{Icon.mar}</button>
 
-      {/* La marca: grande en el centro mientras respira; en la segunda pantalla sube y se achica. */}
+      {/* La marca: grande en el centro mientras se arma; en la segunda pantalla sube y se achica. */}
       <div className="wv-mark"><MarkIntro className="wv-canvas" /></div>
 
       <div className="wv-intro" role="status" aria-hidden={final}>
         <p className={"wv-line" + (line === "what" ? " on" : "")}>{WELCOME.what}</p>
-        <p className={"wv-line" + (line === "breathe" ? " on" : "")}>{WELCOME.breathe}</p>
-        <p className={"wv-line" + (line === "rest" ? " on" : "")}>{WELCOME.rest}</p>
-        <p className="wv-cue" aria-live="off">
-          <span className={cue === "inhale" ? "on" : ""}>{WELCOME.inhale}</span>
-          <span className={cue === "exhale" ? "on" : ""}>{WELCOME.exhale}</span>
-        </p>
       </div>
 
       <div className="wv-final" aria-hidden={!final}>

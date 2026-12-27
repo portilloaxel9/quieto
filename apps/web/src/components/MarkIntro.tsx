@@ -12,10 +12,7 @@ import { MARK } from "@quieto/core";
  *   se corre lo mismo, así el aire entre las dos no cambia nunca.
  * Con movimiento reducido se dibuja armada, quieta.
  */
-export const INTRO = {
-  /** cuándo empieza a inhalar y a exhalar, y cuándo termina la respiración (ms desde que aparece) */
-  inhale: 5800, exhale: 9800, rested: 15800,
-} as const;
+export const INTRO = { formed: 3200 } as const;
 
 const { big: B, small: S, gap } = MARK.geometry;
 const CUT = S.r + gap; // el hueco que la grande le deja a la chica
@@ -23,7 +20,6 @@ const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
 /** acelera de a poco y frena largo */
 const glide = (p: number) => (p < 0.35 ? 0.35 * Math.pow(p / 0.35, 2) * 0.6 : 0.21 + 0.79 * easeOut((p - 0.35) / 0.65));
-const sine = (p: number) => -(Math.cos(Math.PI * clamp(p)) - 1) / 2;
 const bez = (a: number, b: number, c: number, d: number, t: number) =>
   (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
 
@@ -45,18 +41,15 @@ export function MarkIntro({ className }: { className?: string }) {
       const k = canvas.width / 140;
       ctx.setTransform(k, 0, 0, k, 20 * k, 20 * k);
 
-      // Respiración: 1 → 1,12 al inhalar, de vuelta al exhalar; después, apenas.
-      let b = 1;
-      if (ms >= INTRO.inhale && ms < INTRO.exhale) b = 1 + 0.12 * sine((ms - INTRO.inhale) / 4000);
-      else if (ms >= INTRO.exhale && ms < INTRO.rested) b = 1 + 0.12 * (1 - sine((ms - INTRO.exhale) / 6000));
-      else if (ms >= INTRO.rested && !reduce) b = 1 + 0.015 * Math.sin(((ms - INTRO.rested) / 10000) * Math.PI * 2);
+      // Ya armada, respira apenas (como toda luz de quieto).
+      const b = ms >= INTRO.formed && !reduce ? 1 + 0.015 * Math.sin(((ms - INTRO.formed) / 10000) * Math.PI * 2) : 1;
 
       const R = B.r * easeOut(clamp(t / 1.3)) * b;
       // La chica: llega en arco y frena largo; crece mientras viene.
       const p = glide(clamp((t - 0.6) / 2.6));
       const sr = S.r * easeOut(clamp((t - 0.6) / 1.1));
       let sx = bez(108, 116, 98, S.x, p), sy = bez(112, 68, 24, S.y, p);
-      // Al respirar se corre junto con el borde de la grande: el aire no cambia.
+      // Cuando la grande respira, la chica se corre junto con su borde: el aire no cambia.
       const ux = S.x - B.x, uy = S.y - B.y, ul = Math.hypot(ux, uy), push = B.r * (b - 1);
       sx += (ux / ul) * push * p; sy += (uy / ul) * push * p;
 

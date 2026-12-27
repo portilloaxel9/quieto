@@ -81,16 +81,13 @@ export const LEGAL_LINKS = { consent: "Al entrar aceptás los", and: "y la", ter
 /** Primera vez: invita a quedarse, muestra que hay otras almas y pregunta sin apurar. */
 /** Bienvenida: casi sin palabras. Lo que calma son las almas, no el texto. */
 export const WELCOME = {
-  /** Mientras la marca se arma y respira una vez con vos. */
-  what: "Esto es quieto, un lugar para bajar el volumen del mundo.", breathe: "Ahora, respirá una vez con la luz.",
-  inhale: "Inhalá",
-  exhale: "Exhalá",
-  rest: "Acá no tenés que hacer nada.",
+  /** Mientras la marca se arma. */
+  what: "Esto es quieto, un lugar para bajar el volumen del mundo.",
   /** Neutro y siempre cierto: las almas de verdad (o ninguna) las cuenta welcomeCompanyLabel. */
   notAlone: "Este lugar es para vos.",
   /** Lo que hay adentro, en una línea cada uno. */
   spaces: [
-    { id: "apagar", name: "Descansar", line: "Respirar o dormir con el mar" },
+    { id: "apagar", name: "Descansar", line: "Respirar o dormir con sonidos suaves" },
     { id: "soltar", name: "Soltar", line: "Lo que pesa, sin que nadie lo lea" },
     { id: "salas", name: "Salas", line: "Notas de quienes pasan por algo parecido" },
     { id: "compania", name: "Compañía", line: "Luces que se acompañan, sin nombres" },

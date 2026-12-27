@@ -486,9 +486,6 @@ button:active:not(:disabled) { transform: scale(.97); }
 .wv-line { grid-area: 1 / 1; margin: 0; font-size: 20px; color: var(--claro); text-align: center; opacity: 0; translate: 0 8px;
   transition: opacity 1.2s ease, translate 1.6s cubic-bezier(.22, 1, .36, 1); }
 .wv-line.on { opacity: 1; translate: 0 0; transition-delay: .3s; }
-.wv-cue { margin: 0; display: grid; font-size: 14px; letter-spacing: .08em; color: var(--dim); min-height: 1.5em; }
-.wv-cue span { grid-area: 1 / 1; text-align: center; opacity: 0; transition: opacity 1.2s ease; }
-.wv-cue span.on { opacity: 1; }
 .wv-final { align-self: center; width: min(100%, 360px); display: grid; gap: 22px; padding-top: calc(11% + 56px); pointer-events: none; }
 .wv.final .wv-final { pointer-events: auto; }
 .wv-head { text-align: center; display: grid; gap: 6px; }
