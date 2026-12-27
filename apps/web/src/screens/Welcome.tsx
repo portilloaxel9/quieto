@@ -5,7 +5,7 @@ import { MarkIntro, INTRO } from "../components/MarkIntro";
 import { Ambience } from "../lib/audio";
 
 type Stage = "intro" | "final";
-type Line = "none" | "breathe" | "rest";
+type Line = "what" | "none" | "breathe" | "rest";
 
 /**
  * Primera vez: dos momentos, nada más.
@@ -43,13 +43,14 @@ export function Welcome({ returning, onGoogle, onHelp, onNow, onEnter, others, o
   const [googleFailed, setGoogleFailed] = useState(false);
   const ambience = useRef<Ambience | null>(null);
 
-  // El recorrido: la marca se arma, invita a respirar, una respiración, y la frase de la casa.
+  // El recorrido: la marca se arma mientras dice qué es quieto, invita a respirar, una respiración, y la frase de la casa.
   useEffect(() => {
     if (stage !== "intro") return;
     const at: [number, () => void][] = reduce
-      ? [[600, () => setLine("breathe")], [3200, () => setLine("rest")], [6200, () => setStage("final")]]
+      ? [[600, () => setLine("what")], [3800, () => setLine("breathe")], [6400, () => setLine("rest")], [9400, () => setStage("final")]]
       : [
-          [3000, () => setLine("breathe")],
+          [1200, () => setLine("what")],
+          [5000, () => setLine("breathe")],
           [INTRO.inhale, () => setCue("inhale")],
           [INTRO.exhale, () => setCue("exhale")],
           [INTRO.rested, () => { setCue(""); setLine("rest"); }],
@@ -114,6 +115,7 @@ export function Welcome({ returning, onGoogle, onHelp, onNow, onEnter, others, o
       <div className="wv-mark"><MarkIntro className="wv-canvas" /></div>
 
       <div className="wv-intro" role="status" aria-hidden={final}>
+        <p className={"wv-line" + (line === "what" ? " on" : "")}>{WELCOME.what}</p>
         <p className={"wv-line" + (line === "breathe" ? " on" : "")}>{WELCOME.breathe}</p>
         <p className={"wv-line" + (line === "rest" ? " on" : "")}>{WELCOME.rest}</p>
         <p className="wv-cue" aria-live="off">

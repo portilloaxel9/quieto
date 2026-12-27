@@ -70,7 +70,7 @@ def icon(size, scale):
 
 og = page(f"""
 <div style="position:absolute;left:0;right:0;top:170px;display:flex;justify-content:center">{lockup_svg(LUZ, "#DFE3EE").replace('<svg ', '<svg width=640 ')}</div>
-<div style="position:absolute;left:0;right:0;top:420px;text-align:center;font:300 34px F;letter-spacing:.02em;color:{TENUE}">no tenés que hacer nada</div>
+<div style="position:absolute;left:0;right:0;top:420px;text-align:center;font:300 34px F;letter-spacing:.02em;color:{TENUE}">No tenés que hacer nada.</div>
 """, 1200, 630)
 
 jobs = [

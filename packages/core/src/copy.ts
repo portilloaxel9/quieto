@@ -1,6 +1,6 @@
 /** Identidad verbal de quieto: frases cortas, verbos suaves, voseo, sin urgencia. */
 
-export const TAGLINE = "no tenés que hacer nada";
+export const TAGLINE = "No tenés que hacer nada.";
 
 export const ANCHORS: readonly string[] = [
   "Mirá a tu alrededor, aunque esté oscuro. Encontrá tres cosas que puedas ver.",
@@ -45,13 +45,13 @@ export const AFTER_RELEASE_HELP = "Si todavía pesa mucho, la Ayuda está acá."
 
 export const SESSION_END = "Pausa completa. Tomate un momento para notar cómo estás.";
 
-/** Notas iniciales firmadas por la app ("de quieto"), nunca presentadas como de personas reales.
- *  Escritas como las escribiría alguien: en minúscula, sin frases de póster. */
+/** Notas iniciales firmadas por la app ("De quieto"), nunca presentadas como de personas reales.
+ *  Cercanas, sin frases de póster, y siempre con mayúsculas, puntos y ortografía completa. */
 export const HOUSE_NOTES: readonly string[] = [
-  "no hace falta estar bien todo el tiempo. en serio",
-  "si no podés dormir, quedate un rato acá tranqui. no hay apuro",
-  "respirar ya es hacer algo, aunque no parezca",
-  "lo de hoy pesa mucho, ya sé. no siempre va a pesar igual",
+  "No hace falta estar bien todo el tiempo. En serio.",
+  "Si no podés dormir, quedate un rato acá. No hay apuro.",
+  "Respirar ya es hacer algo, aunque no lo parezca.",
+  "Lo de hoy pesa mucho, ya sé. No siempre va a pesar igual.",
 ];
 
 export const NOTE_MAX_LENGTH = 160;
@@ -82,7 +82,7 @@ export const LEGAL_LINKS = { consent: "Al entrar aceptás los", and: "y la", ter
 /** Bienvenida: casi sin palabras. Lo que calma son las almas, no el texto. */
 export const WELCOME = {
   /** Mientras la marca se arma y respira una vez con vos. */
-  breathe: "Respirá con la luz.",
+  what: "Esto es quieto, un lugar para bajar el volumen del mundo.", breathe: "Ahora, respirá una vez con la luz.",
   inhale: "Inhalá",
   exhale: "Exhalá",
   rest: "Acá no tenés que hacer nada.",
@@ -136,7 +136,7 @@ export const UI = {
     /** Siempre cierto, haya personas o solo luces de quieto (nunca decimos que hay alguien si no lo hay). */
     sub: "Luces que te acompañan, sin nombres.",
     tap: "Tocá una luz para acompañarla.",
-    accompanied: "Alguien te está acompañando",
+    accompanied: "Alguien te está acompañando.",
     giveBack: "Devolver la luz",
     givenBack: "Le devolviste la luz",
     returned: "Te devolvieron la luz",
@@ -144,12 +144,12 @@ export const UI = {
     notePlaceholder: "Una nota anónima para alguien…",
     noteInfo: "Anónima. La leemos antes de que llegue a alguien.",
     noteLabel: "Nota anónima",
-    same: "Alguien que pasa por lo mismo te acompaña",
+    same: "Alguien que pasa por lo mismo te acompaña.",
     house: "Algunas luces son de quieto, para que nunca esté vacío.",
     houseLabel: "Una luz de quieto",
     onlyHouse: "Por ahora no hay otras personas. Te acompañan las luces de quieto.",
-    houseCame: "Una luz de quieto te acompaña",
-    houseBack: "Una luz de quieto te devolvió la luz",
+    houseCame: "Una luz de quieto te acompaña.",
+    houseBack: "Una luz de quieto te devolvió la luz.",
     sent: "Le mandaste compañía",
   },
   /** Cartas: conversaciones lentas entre dos luces que aceptaron. Sin nombres, sin "escribiendo", sin visto. */
@@ -161,14 +161,14 @@ export const UI = {
     write: "Escribirle",
     writeHint: "Podés invitar a esta luz a escribirse.",
     invited: "Le llegó tu invitación. Si acepta, aparece acá.",
-    incoming: "Una luz quiere escribirse con vos",
+    incoming: "Una luz quiere escribirse con vos.",
     accept: "Aceptar",
     decline: "Ahora no",
     declined: "Está bien. No le avisamos nada más.",
     waitingInvite: "Esperando que acepte",
     yourTurn: "Te escribió",
     theirTurn: "Le escribiste",
-    noneYet: "Todavía nadie escribió",
+    noneYet: "Todavía nadie escribió.",
     closed: "Terminó",
     placeholder: "Escribile algo, sin apuro…",
     label: "Tu carta",
@@ -176,8 +176,8 @@ export const UI = {
     sentNote: "Llega en un rato. No hace falta esperar acá.",
     waitNote: "Ya le escribiste. Cuando conteste, podés seguir.",
     empty: "Todavía no hay cartas. Cualquiera de las dos puede escribir primero.",
-    mine: "vos",
-    theirs: "la otra luz",
+    mine: "Vos",
+    theirs: "La otra luz",
     end: "Terminar la conversación",
     endConfirm: "¿Terminar? Ninguna de las dos va a poder escribir más acá.",
     ended: "Esta conversación terminó. Gracias por estar.",
@@ -255,8 +255,8 @@ export const UI = {
     title: "Salas",
     sub: "Notas de personas que pasan por algo parecido. Sin nombres.",
     all: "Todas",
-    house: "de quieto",
-    mineTag: "tu nota",
+    house: "De quieto",
+    mineTag: "Tu nota",
     replies: "Leer respuestas",
     reply: "Responder",
     noReplies: "Todavía nadie respondió. Podés ser la primera luz.",
@@ -266,8 +266,8 @@ export const UI = {
     send: "Mandar",
     sent: "Listo. Llega en unos minutos.",
     pending: "Llega en un rato",
-    someone: "alguien",
-    you: "vos",
+    someone: "Alguien",
+    you: "Vos",
     report: "Reportar",
     reportWhy: "¿Qué pasa con esta respuesta?",
     reported: "Gracias. La revisamos.",

@@ -14,7 +14,7 @@ import { MARK } from "@quieto/core";
  */
 export const INTRO = {
   /** cuándo empieza a inhalar y a exhalar, y cuándo termina la respiración (ms desde que aparece) */
-  inhale: 4200, exhale: 8200, rested: 14200,
+  inhale: 5800, exhale: 9800, rested: 15800,
 } as const;
 
 const { big: B, small: S, gap } = MARK.geometry;
