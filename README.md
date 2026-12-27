@@ -51,8 +51,8 @@ Están en el manual de identidad. Regla final: si un elemento no ayuda a bajar e
 
 ## Código abierto
 
-quieto es código abierto bajo [AGPL-3.0-or-later](LICENSE): podés usarlo, estudiarlo y modificarlo. Si ofrecés una versión modificada como app o servicio, también tenés que publicar su código. Así nadie puede cerrar un fork que rompa la promesa de privacidad.
+El código de quieto es abierto, bajo [AGPL-3.0-or-later](LICENSE): podés usarlo, estudiarlo y modificarlo. Si ofrecés una versión modificada como app o servicio, también tenés que publicar su código. Así nadie puede cerrar un fork que rompa la promesa de privacidad.
 
 Para sumarte, leé [CONTRIBUTING.md](CONTRIBUTING.md). Los problemas de seguridad o privacidad se reportan de forma privada según [SECURITY.md](SECURITY.md).
 
-> quieto es una herramienta de bienestar, no un servicio de salud. Los mensajes y protocolos de crisis deben revisarse con asesoramiento profesional local.
+> Esta app es una herramienta de bienestar, no un servicio de salud. Los mensajes y protocolos de crisis deben revisarse con asesoramiento profesional local.

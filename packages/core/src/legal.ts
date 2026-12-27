@@ -34,9 +34,9 @@ export const TERMS: LegalDoc = {
     {
       title: "Qué es quieto, y qué no es",
       body: [
-        "quieto es un espacio para hacer una pausa: respirar, soltar lo que pesa y sentir que hay alguien más. Es gratis, no tiene publicidad y no te pide que vuelvas.",
-        "quieto no es un servicio de salud. No da diagnósticos, tratamientos ni consejos médicos o psicológicos, y no reemplaza a un profesional. Las frases, las notas y el plan para cuando todo pesa acompañan; no curan.",
-        "quieto no es un servicio de emergencias. Nadie de quieto mira lo que pasa en la app en tiempo real, ni puede llamarte o ir a buscarte. Si estás en peligro o pensás en hacerte daño, llamá ya:",
+        "Es un espacio para hacer una pausa: respirar, soltar lo que pesa y sentir que hay alguien más. Es gratis, no tiene publicidad y no te pide que vuelvas.",
+        "No es un servicio de salud. No da diagnósticos, tratamientos ni consejos médicos o psicológicos, y no reemplaza a un profesional. Las frases, las notas y el plan para cuando todo pesa acompañan; no curan.",
+        "Tampoco es un servicio de emergencias. Nadie de quieto mira lo que pasa en la app en tiempo real, ni puede llamarte o ir a buscarte. Si estás en peligro o pensás en hacerte daño, llamá ya:",
         "- 911 si estás en peligro ahora (Emergencias).",
         "- 135 desde CABA y el Gran Buenos Aires, gratis, o 0800 345 1435 desde todo el país (Centro de Asistencia al Suicida).",
         "Estas líneas están siempre en Ayuda, sin cuenta ni registro.",

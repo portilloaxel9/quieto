@@ -82,7 +82,7 @@ PAGES = [
         "title": "Me siento solo: compañía anónima y tranquila",
         "desc": "Cuando te sentís solo o sola: luces de personas que pasan por lo mismo, notas anónimas y cartas lentas. Sin nombres, sin perfiles, sin chat en vivo. Gratis y de código abierto.",
         "h1": "Cuando te sentís solo o sola",
-        "lead": "La soledad pesa más de noche, o cuando parece que a nadie le pasa lo mismo. Le pasa a mucha gente. quieto es un lugar para sentir que hay alguien, sin tener que exponerte.",
+        "lead": "La soledad pesa más de noche, o cuando parece que a nadie le pasa lo mismo. Le pasa a mucha gente. En quieto podés sentir que hay alguien, sin tener que exponerte.",
         "cta": ("Abrir quieto", "/"),
         "body": [
             ("h2", "Compañía sin nombres"),
@@ -91,7 +91,7 @@ PAGES = [
             ("p", "Notas anónimas por tema (no poder dormir, una separación, una pérdida, ansiedad, soledad, algo con la familia). Podés leerlas, dejar la tuya y responder. Las respuestas aparecen despacio, sin likes ni contadores, y todo se lee antes de publicarse."),
             ("h2", "Cartas lentas"),
             ("p", "Si dos luces quieren, pueden escribirse cartas. Llegan un rato después, de a una, y se pueden terminar o bloquear cuando quieras. Nada de «escribiendo…» ni visto."),
-            ("p", "quieto acompaña, pero no reemplaza a las personas de tu vida ni a un profesional. Si podés, escribile hoy a alguien de confianza, aunque sea un «hola»."),
+            ("p", "Esta app acompaña, pero no reemplaza a las personas de tu vida ni a un profesional. Si podés, escribile hoy a alguien de confianza, aunque sea un «hola»."),
         ],
     },
     {
@@ -200,7 +200,7 @@ def render(page):
         elif kind == "howto": out.append("    <ol>" + "".join(f"<li>{escape(x)}</li>" for x in page["howto"]) + "</ol>\n")
         elif kind == "help": out.append("    " + help_list() + "\n")
     if page["slug"] != "lineas-de-ayuda":
-        out.append('    <p class="note">quieto acompaña, pero no es un servicio de salud ni reemplaza a un profesional. '
+        out.append('    <p class="note">Esta app acompaña, pero no es un servicio de salud ni reemplaza a un profesional. '
                    'Si la estás pasando muy mal, mirá las <a href="/lineas-de-ayuda">líneas de ayuda</a>.</p>\n')
     others = [p for p in PAGES if p is not page]
     out.append('    <h2>También en quieto</h2>\n    <ul class="more">' + "".join(

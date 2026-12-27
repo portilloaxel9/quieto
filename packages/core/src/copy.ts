@@ -74,7 +74,7 @@ export const SHARE = { button: "Compartir quieto", title: "quieto", text: "Un lu
 export const HELP_LINK = "Pedir ayuda profesional";
 
 /** AGPL: quien usa quieto puede ver y llevarse el código. */
-export const SOURCE = { label: "quieto es código abierto", short: "Código abierto", url: "https://github.com/portilloaxel9/quieto" } as const;
+export const SOURCE = { label: "El código de quieto es abierto", short: "Código abierto", url: "https://github.com/portilloaxel9/quieto" } as const;
 
 export const LEGAL_LINKS = { consent: "Al entrar aceptás los", and: "y la", terms: "Términos", privacy: "Privacidad", readTerms: "Leer los Términos", readPrivacy: "Leer la Privacidad" } as const;
 
@@ -198,7 +198,7 @@ export const UI = {
       "Nada de datos personales: ni nombres, ni teléfonos, ni redes.",
       "Nada que lastime: ni insultos, ni presión, ni nada sexual.",
       "Si algo no está bien, podés terminar, bloquear o reportar cuando quieras.",
-      "quieto no lee las cartas, salvo las que alguien reporta.",
+      "Nadie de quieto lee las cartas, salvo las que alguien reporta.",
     ],
     pactAge: "Tengo 18 años o más y acepto estas reglas.",
     pactOk: "Aceptar",
@@ -327,7 +327,7 @@ export const UI = {
     harm: "Pienso en hacerme daño",
     harmNote: "Eso no se guarda: te llevamos con personas que pueden escucharte ahora.",
     save: "Guardar",
-    saved: "Guardado. quieto te va a acompañar con esto en mente.",
+    saved: "Guardado. Desde ahora, quieto te acompaña con esto en mente.",
     clear: "Borrar lo que conté",
     cleared: "Listo, se borró.",
     privacy: "Se guarda en tu luz, para que lo veas en otros dispositivos. Nadie más lo ve, ni siquiera quienes moderan, y lo podés borrar cuando quieras.",
