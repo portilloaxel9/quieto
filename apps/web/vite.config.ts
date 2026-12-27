@@ -15,7 +15,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,svg,png,jpg,woff,woff2,webmanifest}"],
         navigateFallback: "/index.html",
         // Páginas estáticas (como /privacidad) se abren tal cual, no como la app.
-        navigateFallbackDenylist: [/^\/privacidad/, /^\/conoce/, /^\/robots\.txt/, /^\/sitemap\.xml/],
+        navigateFallbackDenylist: [/^\/privacidad/, /^\/conoce/, /^\/respirar-ansiedad/, /^\/no-puedo-dormir/, /^\/soltar-lo-que-pesa/, /^\/me-siento-solo/, /^\/lineas-de-ayuda/, /^\/robots\.txt/, /^\/sitemap\.xml/],
         // El aviso opcional de carta (push) vive en su propio archivo.
         importScripts: ["/push-sw.js"],
         cleanupOutdatedCaches: true,

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>quieto · Un lugar para bajar el volumen del mundo</title>
+<title>quieto · App gratis para la ansiedad, el insomnio y la soledad</title>
 <meta name="description" content="quieto es una app gratis y de código abierto para momentos de ansiedad, insomnio o soledad: respirar, soltar lo que pesa y sentirte en compañía, sin nombres ni presión." />
 <link rel="canonical" href="https://quieto.ar/conoce" />
 <meta name="theme-color" content="#07080c" />
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="quieto" />
-<meta property="og:title" content="quieto · Un lugar para bajar el volumen del mundo" />
+<meta property="og:title" content="quieto · App gratis para la ansiedad, el insomnio y la soledad" />
 <meta property="og:description" content="Respirar, soltar lo que pesa y sentirte en compañía. Gratis, sin publicidad y sin nombres. No tenés que hacer nada." />
 <meta property="og:url" content="https://quieto.ar/conoce" />
 <meta property="og:image" content="https://quieto.ar/og.jpg" />
@@ -55,73 +55,7 @@
   ]
 }
 </script>
-<style>
-  @font-face { font-family: Figtree; font-style: normal; font-weight: 300; font-display: swap; src: url(/fonts/figtree-latin-300-normal.woff2) format("woff2"); }
-  @font-face { font-family: Figtree; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/figtree-latin-400-normal.woff2) format("woff2"); }
-  :root { --noche: #07080C; --refugio: #111522; --profundidad: #252B3B; --luz: #A9B8FF; --niebla: #C3C8D6; --claro: #DFE3EE; --dim: #8D93A6; }
-  * { box-sizing: border-box; }
-  html { background: var(--noche); color: var(--niebla); scroll-behavior: smooth; }
-  body { margin: 0; font: 300 17px/1.65 Figtree, system-ui, sans-serif; -webkit-font-smoothing: antialiased; text-wrap: pretty; }
-  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(60vmax 40vmax at 50% -10%, rgba(169,184,255,.10), transparent 70%), radial-gradient(50vmax 30vmax at 50% 110%, rgba(169,184,255,.05), transparent 70%); }
-  a { color: var(--luz); text-underline-offset: 3px; }
-  a:focus-visible { outline: 2px solid var(--luz); outline-offset: 4px; border-radius: 6px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-  header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-  header.top img { height: 30px; width: auto; display: block; }
-  header.top a.small { font-size: 15px; color: var(--niebla); text-decoration: none; opacity: .9; }
-  h1, h2, h3 { color: var(--claro); font-weight: 300; margin: 0; line-height: 1.2; }
-  h1 { font-size: clamp(36px, 6.2vw, 60px); letter-spacing: -.01em; }
-  h2 { font-size: clamp(26px, 3.6vw, 36px); margin-bottom: 14px; }
-  h3 { font-size: 20px; font-weight: 400; margin-bottom: 6px; }
-  .lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--niebla); max-width: 34em; margin: 18px 0 0; }
-  .tag { color: var(--dim); letter-spacing: .03em; margin: 10px 0 0; }
-  .cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 30px; }
-  .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 26px; border-radius: 999px; text-decoration: none; font-weight: 400; color: #fff;
-    background: var(--refugio); border: 1px solid rgba(169,184,255,.55); box-shadow: 0 0 34px -10px rgba(169,184,255,.6); transition: box-shadow .4s, border-color .4s; }
-  .btn:hover { box-shadow: 0 0 44px -8px rgba(169,184,255,.75); }
-  .btn.ghost { border-color: var(--profundidad); box-shadow: none; color: var(--niebla); }
-  .meta { font-size: 15px; color: var(--dim); margin-top: 16px; }
-  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; padding: 40px 0 90px; }
-  .phone { width: min(290px, 70vw); aspect-ratio: 390 / 844; border-radius: 34px; overflow: hidden; border: 1px solid var(--profundidad); background: var(--noche);
-    box-shadow: 0 30px 80px -30px rgba(0,0,0,.9), 0 0 90px -40px rgba(169,184,255,.45); justify-self: center; }
-  .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-  section { padding: 70px 0; }
-  .sep { height: 1px; background: linear-gradient(90deg, transparent, rgba(169,184,255,.22), transparent); }
-  .intro p { max-width: 38em; margin: 0 0 14px; }
-  .spaces { display: grid; gap: 70px; margin-top: 40px; }
-  .space { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-  .space:nth-child(even) .phone { order: -1; }
-  .space p { margin: 0 0 10px; max-width: 30em; }
-  .ico { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--profundidad); background: var(--refugio); display: grid; place-items: center; color: var(--claro); margin-bottom: 14px; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
-  .card { background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 22px; padding: 22px; }
-  .card p { margin: 0; font-size: 16px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding: 0; list-style: none; }
-  .chips li { border: 1px solid var(--profundidad); border-radius: 999px; padding: 8px 16px; font-size: 15px; }
-  .help { border-color: rgba(169,184,255,.3); }
-  .help ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
-  .help b { font-weight: 400; color: var(--claro); }
-  details { border-top: 1px solid var(--profundidad); padding: 16px 0; }
-  details:last-child { border-bottom: 1px solid var(--profundidad); }
-  summary { cursor: pointer; color: var(--claro); font-weight: 400; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; color: var(--dim); font-weight: 300; }
-  details[open] summary::after { content: "–"; }
-  details p { margin: 10px 0 0; max-width: 40em; }
-  .final { text-align: center; padding: 90px 0 70px; }
-  .final .cta { justify-content: center; }
-  footer { padding: 34px 0 48px; color: var(--dim); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
-  footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
-  footer a { color: var(--niebla); }
-  @media (max-width: 820px) {
-    .hero, .space { grid-template-columns: 1fr; gap: 34px; }
-    .space:nth-child(even) .phone { order: 0; }
-    .grid { grid-template-columns: 1fr; }
-    .hero { padding-top: 16px; text-align: left; }
-  }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-</style>
+<link rel="stylesheet" href="/paginas.css" />
 </head>
 <body>
 <div class="wrap">
@@ -229,6 +163,19 @@
       </div>
     </section>
 
+    <section aria-labelledby="temas">
+      <h2 id="temas">Para lo que te esté pasando</h2>
+      <ul class="more">
+        <li><a href="/respirar-ansiedad">Respirar cuando la ansiedad sube<small>Inhalá 4, exhalá 6, con una luz que respira con vos.</small></a></li>
+        <li><a href="/no-puedo-dormir">Cuando no podés dormir<small>Lluvia, mar o ruido marrón, y un modo que apaga la pantalla.</small></a></li>
+        <li><a href="/soltar-lo-que-pesa">Soltar lo que te pesa<small>Escribilo y miralo irse. No se guarda ni se envía.</small></a></li>
+        <li><a href="/me-siento-solo">Cuando te sentís solo o sola<small>Compañía anónima, notas por tema y cartas lentas.</small></a></li>
+        <li><a href="/lineas-de-ayuda">Si la estás pasando muy mal<small>Líneas de ayuda en Argentina y qué hacer si te preocupa alguien.</small></a></li>
+      </ul>
+    </section>
+
+    <div class="sep" aria-hidden="true"></div>
+
     <section aria-labelledby="faq">
       <h2 id="faq">Preguntas</h2>
       <details><summary>¿quieto es gratis?</summary><p>Sí. Es gratis, sin publicidad y sin versión paga. Es de código abierto.</p></details>
@@ -248,6 +195,7 @@
   <footer>
     <span>quieto · hecho en Argentina por Axel Portillo</span>
     <nav aria-label="Más">
+      <a href="/lineas-de-ayuda">Líneas de ayuda</a>
       <a href="/privacidad">Privacidad</a>
       <a href="https://github.com/portilloaxel9/quieto" rel="noopener">Código abierto</a>
       <a href="mailto:portilloaxel9@gmail.com">Contacto</a>

@@ -1,7 +1,8 @@
 {
   "name": "quieto",
   "short_name": "quieto",
-  "description": "Una app para bajar el volumen del mundo. No tenés que hacer nada.",
+  "description": "Un lugar tranquilo para la ansiedad, el insomnio y la soledad: respirar, dormir, soltar lo que pesa y sentirte en compañía, sin nombres. No tenés que hacer nada.",
+  "categories": ["health", "lifestyle"],
   "lang": "es-AR",
   "start_url": "/",
   "scope": "/",

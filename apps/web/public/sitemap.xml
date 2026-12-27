@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://quieto.ar/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://quieto.ar/conoce</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://quieto.ar/privacidad</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://quieto.ar/</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://quieto.ar/conoce</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://quieto.ar/respirar-ansiedad</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quieto.ar/no-puedo-dormir</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quieto.ar/soltar-lo-que-pesa</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quieto.ar/me-siento-solo</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quieto.ar/lineas-de-ayuda</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quieto.ar/privacidad</loc><lastmod>2026-12-26</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
