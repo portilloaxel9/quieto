@@ -150,6 +150,8 @@ export const UI = {
     onlyHouse: "Por ahora no hay otras personas. Te acompañan las luces de quieto.",
     houseCame: "Una luz de quieto te acompaña.",
     houseBack: "Una luz de quieto te devolvió la luz.",
+    fromSomeone: "De alguien que también estuvo acá",
+    fromHouse: "De quieto",
     sent: "Le mandaste compañía",
   },
   /** Cartas: conversaciones lentas entre dos luces que aceptaron. Sin nombres, sin "escribiendo", sin visto. */
