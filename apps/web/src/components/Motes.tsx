@@ -36,12 +36,9 @@ export function Motes({ count = 14 }: { count?: number }) {
         const fade = Math.min(1, age / 4000, (m.life - age) / 4000);
         const x = m.x * w + Math.sin(t / 3200 + m.ph) * m.sway;
         const y = m.y * h;
-        const g = ctx.createRadialGradient(x, y, 0, x, y, m.r * 5);
-        g.addColorStop(0, `rgba(223,227,238,${(m.a * fade).toFixed(3)})`);
-        g.addColorStop(0.35, `rgba(169,184,255,${(m.a * fade * 0.45).toFixed(3)})`);
-        g.addColorStop(1, "rgba(169,184,255,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(x, y, m.r * 5, 0, 6.2832); ctx.fill();
+        // Un punto plano de Luz, como las almas: sin brillo ni degradé.
+        ctx.fillStyle = `rgba(169,184,255,${(m.a * fade * 0.8).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(x, y, m.r * 1.15, 0, 6.2832); ctx.fill();
       }
       raf = requestAnimationFrame(draw);
     };

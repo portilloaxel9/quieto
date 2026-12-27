@@ -2,7 +2,7 @@
  * Las escenas de la Bienvenida dibujadas en vivo, con el mismo ruido que mueve las almas.
  * Nada es una figura que se repite: el mar se arma con líneas que se cortan y vuelven,
  * las notas se escriben solas con un pulso que no es de máquina y el hilo de Compañía se mece.
- * Trazo fino (1,2) como los íconos. Todo lo que brilla se pinta con degradés que terminan en 0.
+ * Trazo fino (1,2) como los íconos, y lo que es luz va plano: puntos y anillos de un color, como la marca.
  */
 import { useEffect, useRef } from "react";
 import { noise1, fbm } from "../lib/soulLight";
@@ -19,14 +19,18 @@ const edge = (x: number, l = 10, r = 190, w = 46) => smooth(l, l + w, x) * (1 - 
 /** Azar fijo para cada vuelta (así una vuelta no cambia a mitad de camino). */
 const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, a: number, rgb = LUZ) {
-  if (a <= 0.002) return;
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, `rgba(${rgb},${a})`);
-  g.addColorStop(0.45, `rgba(${rgb},${a * 0.35})`);
-  g.addColorStop(1, `rgba(${rgb},0)`);
-  ctx.fillStyle = g;
+/** Un punto plano: la misma regla que la marca (formas llenas, un color, sin brillo). */
+function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, a: number, rgb = LUZ) {
+  if (a <= 0.002 || r <= 0) return;
+  ctx.fillStyle = `rgba(${rgb},${Math.min(1, a).toFixed(3)})`;
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+/** Un anillo plano: así se dice "encendida" (el aire alrededor, como en la marca). */
+function ring(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, a: number, w = 1.4) {
+  if (a <= 0.002) return;
+  ctx.strokeStyle = `rgba(${LUZ},${Math.min(1, a).toFixed(3)})`;
+  ctx.lineWidth = w;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
 }
 
 /** Una línea hecha de tramos chicos, cada uno con su propia luz: así puede cortarse y volver. */
@@ -63,10 +67,6 @@ function drawSea(ctx: CanvasRenderingContext2D, t: number) {
   for (let x = 6; x <= 194; x += 2) hz.push([x, 122 + noise1(x * 0.02 + t * 0.03) * 0.35, 0.3 * edge(x) * (0.7 + 0.3 * noise1(x * 0.04 - t * 0.06 + 9))]);
   strand(ctx, hz, NIEBLA);
 
-  // Un resplandor muy bajo debajo del alma: el agua recibe su luz.
-  ctx.save(); ctx.translate(SOUL_SEA.x, 150); ctx.scale(0.55, 1.15);
-  glow(ctx, 0, 0, 34, 0.07 + 0.02 * noise1(t * 0.2));
-  ctx.restore();
 
   // El agua: líneas que se abren con la distancia, cada una con su corriente y sus cortes.
   const N = 8;
@@ -138,7 +138,7 @@ function drawWall(ctx: CanvasRenderingContext2D, t: number) {
       if (s > thread * 1.0001) break;
       const bx = (1 - s) * (1 - s) * ox + 2 * (1 - s) * s * ox + s * s * (ox + 14);
       const by = (1 - s) * (1 - s) * oy + 2 * (1 - s) * s * (oy + 13) + s * s * (oy + 16);
-      glow(ctx, bx, by, 1.4, 0.55 * fadeOut);
+      dot(ctx, bx, by, 0.85, 0.7 * fadeOut);
     }
   }
   const l1 = 26 + rnd(cycle) * 20, l2 = 12 + rnd(cycle + 0.5) * 16;
@@ -149,7 +149,7 @@ function drawWall(ctx: CanvasRenderingContext2D, t: number) {
   if (w2 > 0) tip = handLine(ctx, 110 + dx, 147 + dy, l2, 60 + cycle, t, w2, LUZ, a);
   // La punta que escribe brilla un poco mientras avanza.
   const writing = (w1 > 0 && w1 < 1) || (w2 > 0 && w2 < 1);
-  if (tip && writing) glow(ctx, tip[0], tip[1], 4, 0.5);
+  if (tip && writing) dot(ctx, tip[0], tip[1], 1.3, 0.95);
 }
 
 // ---- Compañía: un hilo que se mece y una chispa que viaja ----
@@ -181,19 +181,21 @@ function drawCompany(ctx: CanvasRenderingContext2D, t: number) {
   for (let s = 0.08; s <= 0.92; s += 0.035) {
     const p = bez(ME, c, to, s);
     const flow = 0.5 + 0.5 * Math.sin(s * 18 - t * 2.1);
-    glow(ctx, p.x, p.y, 1.3, (0.18 + 0.25 * flow) * show * edge(s * 200, 0, 200, 30));
+    dot(ctx, p.x, p.y, 0.8, (0.25 + 0.35 * flow) * show * edge(s * 200, 0, 200, 30));
   }
   // La chispa: sale de tu luz, viaja con un poco de cola y la otra luz se enciende al recibirla.
   const go = smooth(0.18, 0.62, u);
   if (u > 0.16 && u < 0.66) {
-    for (let k = 5; k >= 0; k--) {
-      const s = clamp(go - k * 0.025);
-      const p = bez(ME, c, to, s);
-      glow(ctx, p.x, p.y, k ? 3 : 5.5, (k ? 0.18 * (1 - k / 6) : 0.85) * smooth(0.16, 0.22, u) * (1 - smooth(0.6, 0.66, u)));
+    // La chispa: un punto de Luz y dos más chicos detrás, con aire entre ellos (como en la marca).
+    const vis = smooth(0.16, 0.22, u) * (1 - smooth(0.6, 0.66, u));
+    for (let k = 2; k >= 0; k--) {
+      const p = bez(ME, c, to, clamp(go - k * 0.06));
+      dot(ctx, p.x, p.y, 2.3 - k * 0.7, vis * (1 - k * 0.25));
     }
   }
-  const arrive = smooth(0.6, 0.68, u) * (1 - smooth(0.7, 0.96, u));
-  glow(ctx, to.x, to.y, 30, 0.32 * arrive);
+  // La que la recibe se enciende: aparece su anillo, como en la app.
+  const arrive = smooth(0.6, 0.68, u) * (1 - smooth(0.74, 0.96, u));
+  ring(ctx, to.x, to.y, to.r * 0.62 + 4 * (1 - arrive), 0.8 * arrive);
 }
 
 // ---- Soltar: una frase se escribe, se queda y se vuelve granos de luz que suben hasta tu alma ----
@@ -229,7 +231,8 @@ function drawRelease(ctx: CanvasRenderingContext2D, t: number) {
     arriving += r.arriving;
   }
   // Tu alma recibe la luz: se enciende apenas mientras llegan.
-  glow(ctx, SOUL_UP.x, SOUL_UP.y, 22, Math.min(0.3, arriving / 260));
+  // Tu alma recibe la luz: aparece su anillo mientras llegan.
+  ring(ctx, SOUL_UP.x, SOUL_UP.y, 13, Math.min(0.85, arriving / 120));
 }
 
 const DRAW: Record<LiveSceneId, (ctx: CanvasRenderingContext2D, t: number) => void> = { apagar: drawSea, soltar: drawRelease, salas: drawWall, compania: drawCompany };

@@ -2,9 +2,9 @@
  * Una luz que viaja: las chispas de Compañía y la luciérnaga que trae una nota.
  *
  * Se pinta en un canvas encima de todo (nada de mover `left`/`top`, que obliga a recalcular la
- * página en cada cuadro, ni de discos con desenfoque). El camino es una curva de verdad (Bézier),
- * con un vaivén de Perlin que se calma al llegar, una cola corta que se apaga y un brillo con
- * degradé que termina en 0 (nunca un disco duro). Acelera de a poco y frena largo: nada rebota.
+ * página en cada cuadro). El camino es una curva de verdad (Bézier), con un vaivén de Perlin que se
+ * calma al llegar. La luz es plana, como la marca: un punto de Luz y detrás unos pocos puntos que
+ * se achican, con aire entre ellos. Acelera de a poco y frena largo: nada rebota.
  * Con movimiento reducido no vuela: avisa que llegó y listo.
  */
 import { noise1 } from "./soulLight";
@@ -56,20 +56,15 @@ function tick(now: number) {
   l.ctx.setTransform(1, 0, 0, 1, 0, 0);
   l.ctx.clearRect(0, 0, w, h);
   l.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  l.ctx.globalCompositeOperation = "lighter";
   for (const f of [...flights]) if (!f(now, l.ctx)) flights.delete(f);
   if (flights.size) raf = requestAnimationFrame(tick);
   else { l.canvas.remove(); layer = null; }
 }
 
-function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, a: number) {
-  if (a <= 0.003) return;
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, `rgba(235,239,255,${a})`);
-  g.addColorStop(0.18, `rgba(200,210,255,${a * 0.85})`);
-  g.addColorStop(0.5, `rgba(169,184,255,${a * 0.28})`);
-  g.addColorStop(1, "rgba(169,184,255,0)");
-  ctx.fillStyle = g;
+/** Un punto plano de Luz: la misma regla que la marca y las almas. */
+function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, a: number) {
+  if (a <= 0.003 || r <= 0.2) return;
+  ctx.fillStyle = `rgba(169,184,255,${Math.min(1, a).toFixed(3)})`;
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
 }
 
@@ -101,14 +96,16 @@ export function flyGlow(o: FlightOpts) {
     if (k >= 1) return false;
     // Nace y se apaga despacio; la cola se queda un poco atrás y se apaga antes.
     const life = smooth(0, 0.12, k) * (1 - smooth(0.86, 1, k));
-    for (let i = tail; i >= 1; i--) {
-      const kk = k - i * 0.011;
+    // La cola: unos pocos puntos detrás, cada uno más chico, con aire entre ellos (como la chispa de la marca).
+    const n = Math.min(3, Math.round(tail / 4));
+    for (let i = n; i >= 1; i--) {
+      const kk = k - i * 0.045;
       if (kk <= 0) continue;
-      const p = at(kk, now - i * 16);
-      glow(ctx, p.x, p.y, size * (0.6 - i * 0.035), 0.16 * life * (1 - i / (tail + 1)));
+      const p = at(kk, now - i * 60);
+      dot(ctx, p.x, p.y, size * 0.32 * (1 - i * 0.22), 0.75 * life * (1 - i * 0.2));
     }
     const p = at(k, now);
-    glow(ctx, p.x, p.y, size, 0.9 * life);
+    dot(ctx, p.x, p.y, size * 0.34, life);
     return true;
   });
   if (!raf) raf = requestAnimationFrame(tick);

@@ -1,4 +1,4 @@
-import { Lockup } from "../components/LogoQ";
+import { Lockup } from "../components/Logo";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WELCOME, WELCOME_TIMING as T, placeLights, syncDelaySeconds, welcomeCompanyLabel, LEGAL_LINKS } from "@quieto/core";
 import { GoogleG, Icon, Soul, MiniSoul } from "../components/ui";

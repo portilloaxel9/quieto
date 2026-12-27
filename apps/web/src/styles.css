@@ -10,20 +10,13 @@
   --claro: #dfe3ee;
   --dim: #8d93a6;
   --faint: #7a8093;
-  /* La luz de las almas dibujadas con CSS, con la estética de la q: cuerpo lavanda lleno,
-     brillo abajo a la derecha y borde que se apaga. */
-  --core: radial-gradient(circle at 60% 64%, rgba(255,255,255,.95) 0%, rgba(220,227,255,.95) 20%, rgba(176,190,255,.92) 48%, rgba(160,176,255,.62) 68%, rgba(150,166,255,.18) 86%, rgba(150,166,255,0) 100%);
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body, #root { min-height: 100%; }
 html { background-color: var(--noche); }
-/* El resplandor de arriba vive fijo detrás de todo: no se repite ni se corta al scrollear,
-   aunque la pantalla sea más larga que el celular. */
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(120% 70% at 50% 0%, #0d1020 0%, var(--noche) 60%); }
 body {
   margin: 0;
-  /* Sin fondo propio: lo pinta html, y el resplandor fijo va entre los dos. */
+  /* Sin fondo propio: lo pinta html (Noche, plano). */
   color: var(--niebla);
   font: 300 16px/1.6 Figtree, system-ui, sans-serif;
   overflow-x: clip;
@@ -39,7 +32,7 @@ button, select {
 }
 button:hover { border-color: #3a4258; }
 button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--luz); outline-offset: 3px; }
-button[aria-pressed="true"] { border-color: var(--luz); color: #fff; box-shadow: 0 0 18px -6px var(--luz); }
+button[aria-pressed="true"] { border-color: var(--luz); color: var(--claro); background: rgba(169, 184, 255, .1); }
 svg { display: block; }
 
 @keyframes wander { 0%{translate:0 0} 17%{translate:7px -10px} 38%{translate:-4px -15px} 55%{translate:-11px -3px} 76%{translate:-3px 9px} 100%{translate:0 0} }
@@ -114,8 +107,9 @@ textarea::placeholder { color: var(--faint); }
 .sky button { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; min-height: 0; animation: wander var(--d, 19s) ease-in-out infinite var(--o, 0s) var(--r, normal); }
 /* Tu luz siempre se ve en Compañía (la clase .me de la Bienvenida arranca transparente). */
 .sky button.me { opacity: 1; }
-.card { width: 100%; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 22px; padding: 20px; text-align: center; transition: box-shadow 2s; }
-.card.arrive { box-shadow: 0 0 40px -8px rgba(169,184,255,.5); transition: box-shadow 1.5s; }
+.card { width: 100%; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 22px; padding: 20px; text-align: center; }
+.card { transition: border-color 1.5s; }
+.card.arrive { border-color: rgba(169, 184, 255, .55); transition: border-color 1.5s; }
 .note { font-size: 19px; line-height: 1.55; color: var(--claro); margin: 0 0 6px; transition: opacity 1s; }
 .from { font-size: 13px; color: var(--dim); margin: 0; }
 .acts { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
@@ -288,8 +282,7 @@ textarea::placeholder { color: var(--faint); }
 @property --hold { syntax: "<number>"; inherits: true; initial-value: 0; }
 .soltar { --hold: 0; transition: --hold 1.2s cubic-bezier(.22, .61, .36, 1); }
 .soltar.holding { transition: none; }
-.soltar .main-box { transform: translateY(calc(var(--hold) * -12px));
-  box-shadow: 0 calc(var(--hold) * 18px) calc(var(--hold) * 40px) calc(var(--hold) * -18px) rgba(169, 184, 255, .35); }
+.soltar .main-box { transform: translateY(calc(var(--hold) * -12px)); }
 .soltar .main-text { opacity: calc(1 - var(--hold) * .15); }
 /* Lo demás no se saca del lugar mientras se suelta: se apaga, y vuelve después. */
 .calm-hide { transition: opacity 1.6s ease, filter 1.6s ease; }
@@ -299,8 +292,8 @@ textarea::placeholder { color: var(--faint); }
 .hold-hint { opacity: 0; transition: opacity .8s ease; }
 .hold-hint.on { opacity: 1; }
 .main.hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  /* El avance del gesto, con el borde difuso: luz que se llena, no una barra. */
-  background: linear-gradient(90deg, rgba(169, 184, 255, .22) calc(var(--hold) * 100% - 16px), transparent calc(var(--hold) * 100% + 16px)) var(--refugio); }
+  /* El avance del gesto: la Luz llena el botón de izquierda a derecha, plana y con el borde nítido. */
+  background: linear-gradient(90deg, rgba(169, 184, 255, .2) calc(var(--hold) * 100%), transparent calc(var(--hold) * 100%)) var(--refugio); }
 .main.hold:disabled { opacity: .45; }
 .hold-hint { margin-top: -6px; }
 @media (prefers-reduced-motion: reduce) { .soltar .main-box { transform: none; } }
@@ -311,7 +304,7 @@ textarea::placeholder { color: var(--faint); }
 textarea:focus, textarea:focus-visible { outline: none; }
 textarea { caret-color: var(--luz); }
 .box, .leave { transition: border-color .6s, box-shadow .6s; }
-.box:focus-within, .leave:focus-within { border-color: rgba(169, 184, 255, .38); box-shadow: 0 0 28px -14px var(--luz); }
+.box:focus-within, .leave:focus-within { border-color: rgba(169, 184, 255, .45); }
 /* En las preguntas, cada respuesta tiene su línea, que se enciende apenas al escribir. */
 .look textarea { border-bottom: 1px solid var(--profundidad); border-radius: 0; transition: border-color .6s; }
 .look textarea:focus { border-bottom-color: rgba(169, 184, 255, .5); }
@@ -373,32 +366,31 @@ h1[tabindex="-1"]:focus { outline: none; }
 .sky button .mini { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
 .peer .mini { position: absolute; left: -32px; top: -32px; }
 
-/* ---- La q de la marca ---- */
-.logo-q { display: block; overflow: visible; flex: none; }
-/* Se enciende despacio (se aclara desde un desenfoque) y después respira con el alma. */
-.logo-q.alive { animation: qIn 2.4s cubic-bezier(.22, .61, .36, 1) both; }
-.logo-q.alive .q-light { animation: qBreath 10s ease-in-out infinite var(--sync, 0s); }
-.logo-q.alive .q-halo { animation: qHalo 10s ease-in-out infinite var(--sync, 0s); }
-@keyframes qIn { from { opacity: 0; transform: translateY(6px) scale(.94); } to { opacity: 1; transform: none; } }
-@keyframes qBreath { 0%, 100% { opacity: .55; } 40% { opacity: 1; } }
-@keyframes qHalo { 0%, 100% { opacity: .28; } 40% { opacity: .6; } }
+/* ---- La marca: dos luces cerca, con su espacio. Plana y de un color (Luz). ---- */
+.logo { display: block; overflow: visible; flex: none; fill: var(--luz); }
+/* En el logo completo, la palabra va en Claro y la marca en Luz. */
+.logo .logo-word { fill: var(--claro); }
+/* Aparece despacio, y la luz chica respira acercándose y alejándose de la grande (nunca la toca: el hueco mide 7 y se mueve 1,6). */
+.logo.alive { animation: logoIn 2.4s cubic-bezier(.22, .61, .36, 1) both; }
+.logo.alive .mark-small { animation: markBreath 10s ease-in-out infinite var(--sync, 0s); }
+@keyframes logoIn { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes markBreath { 0%, 100% { translate: 1.1px -1.1px; } 40% { translate: -0.6px 0.6px; } }
 .app.loading { justify-content: center; align-items: center; }
-/* El logo completo es un solo SVG (la q hace de q de la palabra); centrado, y en la Bienvenida más tenue. */
+/* El logo completo es un solo SVG (marca y palabra); centrado, y en la Bienvenida más tenue. */
 .lockup { display: flex; justify-content: center; line-height: 1; }
-.lockup.small .lockup-q { opacity: .7; }
+.lockup.small .lockup-svg { opacity: .7; }
 
-/* ---- Botones con la luz de la q ---- */
-/* Un brillo lavanda apenas, de arriba hacia abajo, y un halo suave: como la superficie de la q. */
-/* La Luz es para una sola acción por pantalla: en Inicio, solo "Necesito bajar ahora" lleva el brillo; los espacios van neutros. */
+/* ---- La acción principal ---- */
+/* Plana, como la marca: un tinte de Luz parejo y su borde, sin brillos ni halos.
+   La Luz es para una sola acción por pantalla: en Inicio, solo "Necesito bajar ahora"; los espacios van neutros. */
 .main:not(.ghost):not(.hold) {
-  background: linear-gradient(180deg, rgba(169, 184, 255, .12), rgba(169, 184, 255, .03)), var(--refugio);
-  border-color: rgba(169, 184, 255, .26);
-  box-shadow: inset 0 1px 0 rgba(223, 229, 255, .08), 0 0 26px -14px var(--luz);
+  background: rgba(169, 184, 255, .08);
+  border-color: rgba(169, 184, 255, .4);
 }
-.main:not(.ghost):not(.hold):hover { border-color: rgba(169, 184, 255, .42); }
+.main:not(.ghost):not(.hold):hover { border-color: rgba(169, 184, 255, .6); }
 .sp button { color: var(--niebla); }
 .sp button:hover, .sp button:focus-visible { border-color: rgba(169, 184, 255, .3); }
-.main.hold { border-color: rgba(169, 184, 255, .26); box-shadow: inset 0 1px 0 rgba(223, 229, 255, .08), 0 0 26px -14px var(--luz); }
+.main.hold { border-color: rgba(169, 184, 255, .4); }
 
 /* ---- Contar lo que pasa ---- */
 .topics { width: 100%; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
@@ -431,7 +423,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 
 /* ---- Personalizar (con Tu luz adentro) ---- */
 .contar h2.part, h2.part { font-size: 17px; font-weight: 400; color: var(--claro); margin: 8px 0 0; text-align: center; }
-.part-sep { width: 40%; height: 1px; margin: 18px auto 4px; background: linear-gradient(90deg, transparent, rgba(169, 184, 255, .25), transparent); }
+.part-sep { width: 40%; height: 1px; margin: 18px auto 4px; background: var(--profundidad); }
 .share .topic { max-width: 300px; }
 
 /* ---- Términos y Privacidad ---- */
@@ -525,7 +517,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Lo que responde a un toque responde enseguida: los botones se hunden apenas y se iluminan, nada más. */
 button { transition: border-color .4s, color .4s, opacity .6s, box-shadow .4s, transform .18s ease-out; }
 button:active:not(:disabled) { transform: scale(.97); }
-.main:active:not(:disabled) { box-shadow: 0 0 34px -4px rgba(169,184,255,.55); }
+.main:active:not(:disabled) { background-color: rgba(169, 184, 255, .14); }
 .sp button:active { border-color: var(--luz); }
 @media (prefers-reduced-motion: reduce) {
   button:active:not(:disabled) { transform: none; }

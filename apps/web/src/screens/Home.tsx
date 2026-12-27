@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { TAGLINE, UI, momentLine, OTHERS_NOW, REPLIED_NOW, type TopicId } from "@quieto/core";
 import { Motes } from "../components/Motes";
-import { Lockup } from "../components/LogoQ";
+import { Lockup } from "../components/Logo";
 import { Icon, Soul } from "../components/ui";
 import type { Screen } from "../App";
 

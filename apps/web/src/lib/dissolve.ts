@@ -9,7 +9,8 @@
  * - Antes de subir bajan apenas (anticipación) y suben por un arco, no en línea recta.
  * - Aceleran de a poco y frenan largo, como algo que pesa cada vez menos; nada rebota.
  * - Un viento suave (ruido de Perlin) los mece: ningún grano repite el camino de otro.
- * - Al subir se encienden lavanda y se apagan antes de llegar: no desaparecen de golpe.
+ * - Al subir pasan de Niebla a Luz y se apagan antes de llegar: no desaparecen de golpe.
+ *   Son planos, como la marca: sin brillos ni degradés.
  *
  * Todo es una función del tiempo (sin estado), así la misma ola sirve para la pantalla de
  * Soltar y para la escena de la Bienvenida, que la repite.
@@ -113,21 +114,6 @@ export function makeGrains(pts: { x: number; y: number }[], o: {
   });
 }
 
-/** Un brillo chico, pintado una vez y reusado (más barato que un degradé por grano). */
-let sprite: HTMLCanvasElement | null = null;
-function glowSprite() {
-  if (sprite) return sprite;
-  sprite = document.createElement("canvas");
-  sprite.width = sprite.height = 32;
-  const g = sprite.getContext("2d")!;
-  const r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-  r.addColorStop(0, "rgba(200,210,255,1)");
-  r.addColorStop(0.35, "rgba(169,184,255,.45)");
-  r.addColorStop(1, "rgba(169,184,255,0)");
-  g.fillStyle = r; g.fillRect(0, 0, 32, 32);
-  return sprite;
-}
-
 const mix = (a: number[], b: number[], k: number) => a.map((v, i) => Math.round(v + (b[i]! - v) * k));
 
 /**
@@ -140,7 +126,6 @@ export function drawGrains(ctx: CanvasRenderingContext2D, grains: Grain[], age: 
   reveal?: { at: number; len: number };
 }) {
   const base = o.alpha ?? 0.85, wind = o.wind ?? 1;
-  const glow = glowSprite();
   let alive = 0, arriving = 0;
   const prev = ctx.globalCompositeOperation;
   for (let i = 0; i < grains.length; i++) {
@@ -186,14 +171,6 @@ export function drawGrains(ctx: CanvasRenderingContext2D, grains: Grain[], age: 
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = `rgba(${col.join(",")},${Math.min(1, alpha).toFixed(3)})`;
     ctx.fillRect(x - s / 2, y - s / 2, s, s);
-    // Uno de cada tres lleva brillo mientras se enciende: suma luz sin pesar.
-    if (i % 3 === 0 && light > 0.05) {
-      const gs = o.size * 5.5 * (1 - 0.3 * e);
-      ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = Math.min(1, alpha * 0.32 * light);
-      ctx.drawImage(glow, x - gs / 2, y - gs / 2, gs, gs);
-      ctx.globalAlpha = 1;
-    }
   }
   ctx.globalCompositeOperation = prev;
   return { alive, arriving };

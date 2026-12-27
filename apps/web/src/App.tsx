@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { UI, TERMS, PRIVACY, LEGAL_LINKS } from "@quieto/core";
 import { Toast, type ToastAction } from "./components/ui";
-import { LogoQ } from "./components/LogoQ";
+import { Mark } from "./components/Logo";
 import { accountRequired, useSession } from "./lib/session";
 import { checkModerator, useCompania, type Note } from "./lib/useCompania";
 import { useCartas } from "./lib/useCartas";
@@ -126,7 +126,7 @@ export function App() {
 
   // Hasta saber si hay una sesión guardada, solo la noche (sin flash de la Bienvenida).
   // Mientras se sabe si hay sesión: la q se enciende despacio, sola, en la noche.
-  if (!session.ready) return <main className="app loading"><LogoQ size={72} animated label="quieto" /></main>;
+  if (!session.ready) return <main className="app loading"><Mark size={72} animated label="quieto" /></main>;
 
   // Para usar quieto hace falta cuenta de Google. La Ayuda nunca: se puede abrir sin cuenta.
   const gated = accountRequired ? !session.isLinked : !session.welcomed;
