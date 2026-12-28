@@ -62,9 +62,15 @@ svg { display: block; }
 /* inicio */
 .home-view { justify-content: space-between; padding-top: 20px; }
 .tag { color: var(--dim); letter-spacing: .03em; margin: 0; }
-.spaces { display: flex; gap: 22px; justify-content: center; }
-.sp { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; }
-.sp button { width: 64px; height: 64px; padding: 0; display: grid; place-items: center; }
+/* Inicio: cada espacio con lo que hace por vos. Neutros; solo "Necesito bajar ahora" lleva el tinte de Luz. */
+.spaces { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sp { display: grid; grid-template-rows: auto auto 1fr; justify-items: start; gap: 4px; padding: 14px 14px 16px; min-height: 116px; text-align: left;
+  background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 20px; color: var(--niebla); font: inherit; cursor: pointer; transition: border-color .4s, transform .2s; }
+.sp b { font-weight: 400; font-size: 16px; color: var(--claro); }
+.sp-line { font-size: 13px; color: var(--dim); line-height: 1.35; }
+.sp-ico { color: var(--luz); margin-bottom: 4px; display: grid; }
+.sp:hover, .sp:focus-visible { border-color: rgba(169, 184, 255, .3); }
+.sp:active { border-color: var(--luz); transform: scale(.98); }
 /* La Ayuda siempre está, pero discreta: un texto chico y tenue, sin botón; se aclara al tocarla o enfocarla. */
 /* Discreta pero legible: 13 px en Sombra da 4,5:1 sobre Noche (antes, Niebla al 38% daba 2,5:1). */
 .help-btn { background: none; border: 0; box-shadow: none; padding: 10px 12px; min-height: 44px; font-size: 13px; letter-spacing: .02em; color: var(--faint); transition: color .8s ease; }
@@ -276,8 +282,6 @@ h1[tabindex="-1"]:focus { outline: none; }
   border-color: rgba(169, 184, 255, .4);
 }
 .main:not(.ghost):not(.hold):hover { border-color: rgba(169, 184, 255, .6); }
-.sp button { color: var(--niebla); }
-.sp button:hover, .sp button:focus-visible { border-color: rgba(169, 184, 255, .3); }
 .main.hold { border-color: rgba(169, 184, 255, .4); }
 
 /* ---- Contar lo que pasa ---- */
@@ -345,15 +349,21 @@ h1[tabindex="-1"]:focus { outline: none; }
 .carta-row.invite { flex-wrap: wrap; cursor: default; padding-bottom: 12px; }
 .carta-row.invite p { margin: 0; flex: 1; }
 .carta-row.invite .acts { width: 100%; margin-top: 4px; justify-content: flex-end; }
-/* Las cartas: sin globos de chat ni horas. La tuya, un poco más tenue y corrida a la derecha. */
-.cartas { width: 100%; display: flex; flex-direction: column; gap: 14px; }
-.letra { background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 20px; padding: 16px 18px 10px; margin-right: 12%; }
-.letra.mine { margin: 0 0 0 12%; background: transparent; }
-.letra .who { margin: 0 0 6px; font-size: 13px; color: var(--dim); }
-.letra .body { margin: 0; color: var(--claro); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
-.letra.mine .body { color: var(--niebla); }
-.letra .quiet-link { font-size: 13px; padding: 6px 0 0; min-height: 32px; }
-.carta .leave textarea { min-height: 88px; }
+/* Chat tranquilo: burbujas planas, sin horas, sin visto. La tuya a la derecha con el tinte de Luz; la de la otra luz, en Refugio. */
+.chat-quiet { margin: -6px 0 0; text-align: center; }
+.chat { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.burbuja { max-width: 82%; align-self: flex-start; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 20px 20px 20px 6px; padding: 10px 14px; }
+.burbuja.mine { align-self: flex-end; background: rgba(169, 184, 255, .08); border-color: rgba(169, 184, 255, .32); border-radius: 20px 20px 6px 20px; }
+.burbuja.seguida { margin-top: -6px; }
+.burbuja .body { margin: 0; color: var(--claro); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.burbuja .quiet-link { font-size: 12px; padding: 4px 0 0; min-height: 28px; }
+.burbuja .why { display: flex; flex-direction: column; align-items: flex-start; padding-top: 6px; }
+.burbuja .why .small { margin: 0 0 2px; }
+.burbuja { animation: llega .5s cubic-bezier(.22, 1, .36, 1) backwards; }
+@keyframes llega { from { opacity: 0; translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .burbuja { animation: none; } }
+.chat-leave { position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); }
+.chat-leave textarea { min-height: 44px; max-height: 140px; field-sizing: content; }
 .ask { width: 100%; text-align: center; }
 .ask .acts { justify-content: center; }
 
@@ -363,8 +373,6 @@ h1[tabindex="-1"]:focus { outline: none; }
 .pacto .check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--claro); cursor: pointer; }
 .pacto .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--luz); flex: none; }
 .pacto .acts { margin-top: 14px; justify-content: flex-start; }
-.letra .why { display: flex; flex-direction: column; align-items: flex-start; padding-top: 6px; }
-.letra .why .small { margin: 0 0 2px; }
 .worry { width: 100%; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 20px; padding: 14px 18px; text-align: left; }
 .worry .small { margin: 0 0 8px; }
 .worry-link { font-size: 14px; }
@@ -404,7 +412,6 @@ h1[tabindex="-1"]:focus { outline: none; }
 button { transition: border-color .4s, color .4s, opacity .6s, box-shadow .4s, transform .18s ease-out; }
 button:active:not(:disabled) { transform: scale(.97); }
 .main:active:not(:disabled) { background-color: rgba(169, 184, 255, .14); }
-.sp button:active { border-color: var(--luz); }
 @media (prefers-reduced-motion: reduce) {
   button:active:not(:disabled) { transform: none; }
   .moment { animation: none; }
@@ -531,3 +538,15 @@ button:active:not(:disabled) { transform: scale(.97); }
 .salas-list li + li { border-top: 1px solid var(--profundidad); }
 .salas-list b { font-weight: 400; color: var(--claro); font-variant-numeric: tabular-nums; }
 .panel-foot { margin-top: 18px; text-align: center; }
+
+/* Descansar: dos usos claros. Bajar la ansiedad lleva el tinte de Luz (la acción principal); Para dormir va neutro. */
+.usos { width: 100%; display: grid; gap: 10px; }
+.uso { width: 100%; display: grid; gap: 2px; text-align: left; padding: 14px 18px; min-height: 72px; border-radius: 20px; background: var(--refugio); border: 1px solid var(--profundidad); color: var(--niebla); font: inherit; cursor: pointer; }
+.uso.primary { background: rgba(169, 184, 255, .08); border-color: rgba(169, 184, 255, .45); }
+.uso b { font-weight: 400; font-size: 17px; color: var(--claro); }
+.uso span { font-size: 14px; color: var(--dim); line-height: 1.4; }
+.adjust-t { margin: 6px 0 0; text-align: center; }
+.felt { display: grid; justify-items: center; gap: 2px; }
+.felt .small { margin: 0; }
+.burbuja .body-btn { all: unset; display: block; cursor: pointer; }
+.burbuja .body-btn:focus-visible { outline: 2px solid var(--luz); outline-offset: 4px; border-radius: 8px; }

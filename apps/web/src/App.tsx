@@ -3,7 +3,7 @@ import { UI, TERMS, PRIVACY, LEGAL_LINKS } from "@quieto/core";
 import { Toast, type ToastAction } from "./components/ui";
 import { Mark } from "./components/Logo";
 import { accountRequired, useSession } from "./lib/session";
-import { checkModerator, useCompania, type Note } from "./lib/useCompania";
+import { checkModerator, useCompania } from "./lib/useCompania";
 import { useCartas } from "./lib/useCartas";
 import { Welcome } from "./screens/Welcome";
 import { Home } from "./screens/Home";
@@ -44,14 +44,13 @@ export function App() {
   const [caller, setCaller] = useState<number | null>(null);
   const callerTimer = useRef<number>();
   const [lit, setLit] = useState(false);
-  const [incoming, setIncoming] = useState<Note | null>(null);
   const toastTimer = useRef<number>();
   const lastPulse = useRef(0);
   // Sin cuenta no hay Compañía: tu luz solo aparece en el cielo si entraste con Google.
   const c = useCompania(session.isLinked ? session.userId : null, isModerator);
   // Si alguien respondió una nota tuya, Inicio lo dice bajito (se mira al volver, sin avisos).
   const replied = useFreshReplies(session.isLinked, screen);
-  // Cartas: conversaciones lentas entre dos luces que aceptaron (solo con cuenta).
+  // Chats: un chat tranquilo entre dos luces que aceptaron (solo con cuenta).
   const k = useCartas(session.isLinked ? session.userId : null, isModerator);
   const [cartaId, setCartaId] = useState<string | null>(null);
   // Lo que a la persona le está pasando, si lo contó: personaliza Apagar, Soltar y Compañía.
@@ -104,7 +103,8 @@ export function App() {
     try { navigator.vibrate?.(40); } catch { /* sin vibración */ }
   };
   c.on.onInvite = () => { void k.load(); toast(UI.cartas.incoming); };
-  c.on.onNote = (n) => { toast("Te llegó una nota de alguien"); if (screen !== "compania") go("compania"); setTimeout(() => setIncoming(n), 400); };
+  // Una nota recién aprobada que viajó hasta vos: se lee en Salas, donde vive todo lo escrito.
+  c.on.onNote = () => { toast(UI.compania.noteArrived, { label: UI.compania.readNote, onClick: () => go("salas") }); };
 
   // Cada pantalla queda en el historial: el Atrás del celular vuelve, en vez de cerrar quieto.
   const go = (s: Screen) => {
@@ -170,17 +170,17 @@ export function App() {
     <main className="app">
       {screen === "home" && <Home go={go} lit={lit} topics={sit.topics} others={session.isLinked ? c.others.length : 0} replied={replied} onNow={() => { setNow(true); go("apagar"); }} />}
       {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} topics={sit.topics} now={now} />}
-      {screen === "soltar" && <Soltar onBack={home} onHelp={help} topics={sit.topics} />}
+      {screen === "soltar" && <Soltar onBack={home} onHelp={help} onBreathe={() => { setNow(true); go("apagar"); }} topics={sit.topics} />}
       {screen === "salas" && <Salas onBack={home} onHelp={help} linked={session.isLinked} isModerator={isModerator} topics={sit.topics} leaveNote={c.leaveNote} toast={toast} onNeedAccount={() => go("contar")} />}
       {(screen === "compania" || screen === "contar") && !session.isLinked && (
         <ConCuenta what={screen} onBack={home} session={session} onLegal={(k) => go(k)} />
       )}
       {screen === "cartas" && session.isLinked && cartaId && <Carta id={cartaId} k={k} onBack={back} onHelp={help} />}
-      {(screen === "compania" || (screen === "cartas" && !cartaId)) && session.isLinked && <Compania onBack={home} onHelp={help} topics={sit.topics} c={c} k={k} onCarta={(id) => { setCartaId(id); go("cartas"); }} toast={toast} isModerator={isModerator} litSelf={lit} incoming={incoming} caller={caller} onGiveBack={giveBack}
+      {(screen === "compania" || (screen === "cartas" && !cartaId)) && session.isLinked && <Compania onBack={home} onHelp={help} c={c} k={k} onCarta={(id) => { setCartaId(id); go("cartas"); }} toast={toast} litSelf={lit} caller={caller} onGiveBack={giveBack}
         onHouseLight={(text) => { setLit(true); setTimeout(() => setLit(false), 2500); toast(text); try { navigator.vibrate?.(40); } catch { /* nada */ } }} />}
       {screen === "ayuda" && <Ayuda onBack={home} onPlan={() => go("plan")} />}
       {screen === "plan" && <Plan onBack={home} />}
-      {screen === "panel" && session.isLinked && <Panel onBack={home} isModerator={isModerator} inCompania={c.others.length + 1} />}
+      {screen === "panel" && session.isLinked && <Panel onBack={home} isModerator={isModerator} inCompania={c.others.length + 1} c={c} k={k} />}
       {(screen === "terminos" || screen === "privacidad") && legal}
       {screen === "contar" && session.isLinked && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} session={session} onLegal={(k) => go(k)} onPanel={isModerator ? () => go("panel") : undefined} />}
       <Toast text={toastText} action={toastAction} onHold={(h) => {

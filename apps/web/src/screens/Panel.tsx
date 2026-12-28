@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { TOPICS, UI } from "@quieto/core";
 import { Header } from "../components/ui";
 import { supabase } from "../lib/supabase";
+import type { useCompania } from "../lib/useCompania";
+import type { useCartas } from "../lib/useCartas";
 
 const P = UI.panel;
 
@@ -59,7 +61,44 @@ function Days({ days }: { days: Stats["por_dia"] }) {
   );
 }
 
-export function Panel({ onBack, isModerator, inCompania }: { onBack: () => void; isModerator: boolean; inCompania: number }) {
+/** Moderar: notas por revisar, notas reportadas y mensajes de chat reportados. Solo quien modera ve esto. */
+function Moderar({ c, k }: { c: ReturnType<typeof useCompania>; k: ReturnType<typeof useCartas> }) {
+  const M = UI.panel.mod;
+  return (
+    <div className="mod">
+      <h2>{M.title}</h2>
+      <h3>{M.pending}</h3>
+      {c.pending.length ? c.pending.map((p) => (
+        <div className="mod-row" key={p.id}><p>{p.body}</p>
+          <button onClick={() => c.approve(p.id)}>{M.approve}</button>
+          <button onClick={() => c.discard(p.id)}>{M.discard}</button>
+        </div>
+      )) : <p className="small">{M.noPending}</p>}
+      <h3>{M.reports}</h3>
+      {c.reports.length ? c.reports.map((r) => (
+        <div className="mod-row" key={r.id}><p>{r.body}</p>
+          <button onClick={() => c.removeNote(r)}>{M.remove}</button>
+          <button onClick={() => c.ignoreReport(r.id)}>{M.ignore}</button>
+        </div>
+      )) : <p className="small">{M.noReports}</p>}
+      {k.ready && (<>
+        <h3>{M.chats}</h3>
+        {k.reported.length ? k.reported.map((r) => (
+          <div className="mod-row" key={r.report_id}>{r.reason && r.reason !== "other" && <p className="small">{UI.cartas.reasons[r.reason]}</p>}<p>{r.body}</p>
+            <button onClick={() => k.resolve(r.report_id, true)}>{M.endChat}</button>
+            <button onClick={() => k.resolve(r.report_id, false)}>{M.ignore}</button>
+          </div>
+        )) : <p className="small">{M.noChats}</p>}
+      </>)}
+      <p className="small">{M.replies}</p>
+    </div>
+  );
+}
+
+export function Panel({ onBack, isModerator, inCompania, c, k }: {
+  onBack: () => void; isModerator: boolean; inCompania: number;
+  c: ReturnType<typeof useCompania>; k: ReturnType<typeof useCartas>;
+}) {
   const [st, setSt] = useState<State>({ kind: "loading" });
 
   const load = useCallback(async () => {
@@ -135,6 +174,7 @@ export function Panel({ onBack, isModerator, inCompania }: { onBack: () => void;
           <p className="small panel-foot">{P.privacy}</p>
         </>
       )}
+      {isModerator && <Moderar c={c} k={k} />}
     </section>
   );
 }

@@ -55,10 +55,10 @@ export function useCartas(userId: string | null, isModerator: boolean) {
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { void loadReported(); }, [loadReported]);
-  // Sin apuro: se mira de nuevo cada un minuto y medio, y al volver a la app.
+  // Se mira de nuevo cada 20 segundos mientras la app está abierta, y al volver a ella.
   useEffect(() => {
     if (!userId) return;
-    const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 90000);
+    const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 20000);
     const v = () => { if (document.visibilityState === "visible") void load(); };
     document.addEventListener("visibilitychange", v);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", v); };

@@ -8,7 +8,7 @@ const REASONS = UI.cartas.reasons;
 
 /**
  * Salas y muro: notas anónimas de quienes pasan por algo parecido, y respuestas que llegan despacio.
- * Sin nombres, sin likes, sin contadores, sin chat en vivo. Leer se puede siempre; escribir, con Google.
+ * Todo lo escrito vive acá. Sin nombres, sin likes, sin contadores. Leer se puede siempre; escribir, con Google.
  */
 export function Salas({ onBack, onHelp, linked, isModerator, topics, leaveNote, toast, onNeedAccount }: {
   onBack: () => void; onHelp: () => void; linked: boolean; isModerator: boolean; topics: TopicId[];

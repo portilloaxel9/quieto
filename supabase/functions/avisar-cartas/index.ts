@@ -1,4 +1,4 @@
-// Aviso de carta: manda "Te llegó una carta" a quien pidió el aviso. Nunca el texto ni quién la mandó.
+// Aviso de chat: manda "Te escribieron." a quien pidió el aviso. Nunca el texto ni quién lo mandó.
 // La llama pg_cron cada minuto, solo si hay cartas que llegaron y no avisaron (ver la migración aviso_cartas).
 // Es idempotente: take_due_letter_pushes() marca cada carta en el mismo paso, así nunca se avisa dos veces.
 // No pide JWT (supabase/config.jsonc → functions.avisar-cartas.verify_jwt = false): llamarla de más no hace nada.
@@ -17,7 +17,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 });
 
 // Lo único que viaja: un aviso sin contenido de la carta. El tag hace que varios avisos se junten en uno.
-const payload = JSON.stringify({ title: "quieto", body: "Te llegó una carta.", tag: "carta", url: "/?cartas" });
+const payload = JSON.stringify({ title: "quieto", body: "Te escribieron.", tag: "carta", url: "/?cartas" });
 
 Deno.serve(async () => {
   if (!publicKey || !privateKey) return new Response("sin llaves", { status: 503 });

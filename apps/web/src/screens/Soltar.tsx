@@ -27,7 +27,7 @@ function Letters({ text }: { text: string }) {
 }
 
 /** Todo vive en memoria del componente: nada se guarda ni se envía. */
-export function Soltar({ onBack, onHelp, topics = [] }: { onBack: () => void; onHelp: () => void; topics?: TopicId[] }) {
+export function Soltar({ onBack, onHelp, onBreathe, topics = [] }: { onBack: () => void; onHelp: () => void; onBreathe: () => void; topics?: TopicId[] }) {
   // El disparador y las preguntas, a medida de lo que le pasa (si lo contó).
   const own = soltarFor(topics, { placeholder: UI.soltar.placeholder, questions: LOOK_QUESTIONS });
   const [text, setText] = useState("");
@@ -35,6 +35,8 @@ export function Soltar({ onBack, onHelp, topics = [] }: { onBack: () => void; on
   const [look, setLook] = useState(false);
   const [releasing, setReleasing] = useState<string | null>(null);
   const [after, setAfter] = useState("");
+  // "¿Pesa un poco menos?": solo para vos, nunca se guarda.
+  const [felt, setFelt] = useState<"" | "si" | "no">("");
   const out = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -154,7 +156,7 @@ export function Soltar({ onBack, onHelp, topics = [] }: { onBack: () => void; on
         <div className="box main-box">
           {releasing === null ? (
             <textarea className="main-text" ref={field} aria-label={UI.soltar.label} {...noAssist} value={text}
-              onChange={(e) => { setText(e.target.value); if (after) setAfter(""); }} placeholder={own.placeholder} />
+              onChange={(e) => { setText(e.target.value); if (after) setAfter(""); if (felt) setFelt(""); }} placeholder={own.placeholder} />
           ) : (
             <div className="out" ref={out} aria-hidden="true"><Letters text={releasing} /></div>
           )}
@@ -163,7 +165,7 @@ export function Soltar({ onBack, onHelp, topics = [] }: { onBack: () => void; on
         <p className="small under-box">{UI.soltar.privacy}</p>
         {/* Mientras se suelta, nada se saca del lugar: solo se apaga. Así nada salta. */}
         <button className="link look-toggle calm-hide" aria-expanded={look} onClick={() => setLook(!look)} disabled={busy}>
-          {look ? "Ocultar preguntas" : "Mirarlo antes de soltarlo"}
+          {look ? UI.soltar.lookHide : UI.soltar.look}
         </button>
         {look && (
           <div className="look box calm-hide">
@@ -184,6 +186,22 @@ export function Soltar({ onBack, onHelp, topics = [] }: { onBack: () => void; on
         </button>
         <p className={"small hold-hint" + (hasText && !busy ? " on" : "")} id="hold-hint">{UI.soltar.hold}</p>
         <p key={after} className="after fade-in">{after}</p>
+        {/* Un cierre que se siente: una pregunta solo para vos. La respuesta no se guarda en ningún lado. */}
+        {after && !felt && (
+          <div className="felt fade-in" role="group" aria-label={UI.soltar.felt}>
+            <p className="small">{UI.soltar.felt}</p>
+            <div className="quiet-row">
+              <button className="link" onClick={() => setFelt("si")}>{UI.soltar.feltYes}</button>
+              <button className="link" onClick={() => setFelt("no")}>{UI.soltar.feltNo}</button>
+            </div>
+          </div>
+        )}
+        {felt && (
+          <div className="felt fade-in" role="status">
+            <p className="small">{felt === "si" ? UI.soltar.feltYesLine : UI.soltar.feltNoLine}</p>
+            {felt === "no" && <button className="link" onClick={onBreathe}>{UI.soltar.breathe}</button>}
+          </div>
+        )}
         {after && <button className="link quiet-link after-help fade-in" onClick={onHelp}>{AFTER_RELEASE_HELP}</button>}
       </div>
     </section>

@@ -1,32 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { flyGlow } from "../lib/glowFlight";
 import { avisoDisable, avisoEnable, avisoOn, canNotify } from "../lib/aviso";
-import { UI, NOTE_MAX_LENGTH, houseLights, isHouseLight, placeLights, presenceLabel, syncDelaySeconds, TOPICS, sortNotesFor, type TopicId } from "@quieto/core";
-import { Header, Icon, MiniSoul } from "../components/ui";
-import type { useCompania, Note } from "../lib/useCompania";
+import { UI, houseLights, isHouseLight, placeLights, presenceLabel } from "@quieto/core";
+import { Header, MiniSoul } from "../components/ui";
+import type { useCompania } from "../lib/useCompania";
 import type { useCartas, Conversacion } from "../lib/useCartas";
 
 type C = ReturnType<typeof useCompania>;
 type K = ReturnType<typeof useCartas>;
 const T = UI.cartas;
 
-export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, isModerator, litSelf, incoming, caller, onGiveBack, onHouseLight }: {
-  onBack: () => void; onHelp: () => void; topics?: TopicId[]; c: C; toast: (t: string) => void; isModerator: boolean; litSelf: boolean; incoming: Note | null;
-  /** Cartas: invitar a una luz a escribirse y abrir una conversación. */
+/**
+ * Compañía, sin palabras: ves cuánta gente hay ahora y le mandás luz a alguien (o te llega luz).
+ * Todo lo escrito vive en Salas; acá, además, están tus chats con las luces que aceptaron hablar.
+ */
+export function Compania({ onBack, onHelp, c, k, onCarta, toast, litSelf, caller, onGiveBack, onHouseLight }: {
+  onBack: () => void; onHelp: () => void; c: C; toast: (t: string) => void; litSelf: boolean;
+  /** Chats: invitar a una luz a hablar y abrir un chat. */
   k: K; onCarta: (id: string) => void;
   /** La luz de quien te acaba de acompañar: tocarla le devuelve la luz. */
   caller: number | null; onGiveBack: (to: number) => void;
   /** Una luz de quieto te acompaña o te devuelve la luz: se enciende la tuya y se avisa qué fue. */
   onHouseLight: (text: string) => void;
 }) {
-  const [idx, setIdx] = useState(0);
-  const [shown, setShown] = useState<Note | null>(null);
-  const [visible, setVisible] = useState(true);
-  const [arrive, setArrive] = useState(false);
   const [lit, setLit] = useState<number | null>(null);
-  const [mine, setMine] = useState("");
-  const [sent, setSent] = useState<string>(UI.compania.noteInfo);
-  const [repLabel, setRepLabel] = useState("Reportar");
   // La luz que acabás de acompañar: por un rato, se la puede invitar a escribirse.
   const [writeTo, setWriteTo] = useState<number | null>(null);
   // El pacto se pide una sola vez, justo antes de invitar o aceptar; después sigue lo que se quería hacer.
@@ -43,7 +40,6 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
     setAvisoBusy(false);
   };
   const writeTimer = useRef(0);
-  const card = useRef<HTMLDivElement>(null);
   const lastSent = useRef(0);
   // Las luces de quieto van y vienen solas; se recalculan cada medio minuto.
   const [clock, setClock] = useState(() => Date.now());
@@ -119,34 +115,7 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const delay = `${syncDelaySeconds()}s`;
-  // Primero las notas escritas para quien pasa por lo mismo; después, todas las demás.
-  const notes = sortNotesFor(c.notes, topics);
-  const current = shown ?? notes[idx % notes.length]!;
-  const [noteTopic, setNoteTopic] = useState<string>("");
 
-  /** Una nota entra como luciérnaga desde un borde. */
-  const land = (n: Note) => {
-    setVisible(false);
-    const r = card.current?.getBoundingClientRect();
-    if (!r || matchMedia("(prefers-reduced-motion: reduce)").matches) { setTimeout(() => { setShown(n); setVisible(true); }, 500); return; }
-    // Vuela como una luciérnaga: entra por un costado, por una curva, con un vaivén que se calma al llegar.
-    const fromLeft = Math.random() < 0.5;
-    const x0 = fromLeft ? -20 : innerWidth + 20, y0 = innerHeight * (0.15 + Math.random() * 0.3);
-    const x3 = r.left + r.width / 2, y3 = r.top + r.height / 2;
-    flyGlow({
-      from: { x: x0, y: y0 }, to: { x: x3, y: y3 },
-      c1: { x: x0 + (x3 - x0) * 0.3 + (fromLeft ? 40 : -40), y: y0 - 60 - Math.random() * 60 },
-      c2: { x: x3 + (fromLeft ? -60 : 60), y: y3 - 90 - Math.random() * 50 },
-      duration: 2800, size: 16, wobble: 14, tail: 12, arriveAt: 0.9,
-      onArrive: () => { setShown(n); setVisible(true); setArrive(true); setTimeout(() => setArrive(false), 1800); },
-    });
-  };
-
-  useEffect(() => { if (incoming) land(incoming); }, [incoming]);
-
-  // La nota que se ve se queda fija mientras se apaga; la nueva llega con la luciérnaga.
-  const next = () => { setShown(current); const i = idx + 1; setIdx(i); land(notes[i % notes.length]!); };
 
   // Tu compañía se ve viajar: una chispa sale de tu luz y llega a la que tocaste.
   const sparkTo = (seed: number) => {
@@ -172,8 +141,8 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
     }
     c.sendPulse(seed);
     setLit(seed); setTimeout(() => setLit(null), 2200);
-    toast("Le mandaste compañía a alguien");
-    // Si esa luz tiene puerta (entró con Google y las cartas están listas), se la puede invitar a escribirse.
+    toast(UI.compania.sent);
+    // Si esa luz tiene puerta (entró con Google y los chats están listos), se la puede invitar a hablar.
     if (k.ready && c.doors.has(seed)) {
       setWriteTo(seed); clearTimeout(writeTimer.current);
       writeTimer.current = window.setTimeout(() => setWriteTo(null), 12000);
@@ -195,8 +164,6 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
       : v.status === "invited" ? T.waitingInvite
       : v.letters === 0 ? T.noneYet : v.my_turn ? T.yourTurn : T.theirTurn;
 
-  const leave = async () => { const m = await c.leaveNote(mine, noteTopic || null); if (m) { setSent(m); if (m.startsWith("Gracias")) setMine(""); } };
-  const report = async () => { setRepLabel(await c.report(current)); setTimeout(() => setRepLabel("Reportar"), 3000); };
 
   return (
     <section className="view">
@@ -270,51 +237,7 @@ export function Compania({ onBack, onHelp, topics = [], c, k, onCarta, toast, is
           ))}
         </div>
       )}
-      <div className={"card" + (arrive ? " arrive" : "")} ref={card}>
-        <p className="note" aria-live="polite" style={{ opacity: visible ? 1 : 0 }}>{current.body}</p>
-        <p className="from">{current.author === "alguien" ? UI.compania.fromSomeone : UI.compania.fromHouse}</p>
-        <div className="acts">
-          <button onClick={next}>Otra nota</button>
-          <button className="rep" onClick={report}>{repLabel}</button>
-        </div>
-      </div>
-      <div className="leave">
-        <textarea rows={1} aria-label={UI.compania.noteLabel} maxLength={NOTE_MAX_LENGTH} value={mine} onChange={(e) => setMine(e.target.value)} placeholder={UI.compania.notePlaceholder} />
-        <button onClick={leave} aria-label="Enviar nota">{Icon.enviar}</button>
-      </div>
-      <select className="note-topic" aria-label={UI.contar.notePick} value={noteTopic} onChange={(e) => setNoteTopic(e.target.value)}>
-        <option value="">{UI.contar.noteAny}</option>
-        {TOPICS.map((t) => <option key={t.id} value={t.id}>{UI.contar.notePick} {t.label.toLowerCase()}</option>)}
-      </select>
-      <p className="small">{sent}</p>
 
-      {isModerator && (
-        <div className="mod">
-          <h3>Notas por revisar</h3>
-          {c.pending.length ? c.pending.map((p) => (
-            <div className="mod-row" key={p.id}><p>{p.body}</p>
-              <button onClick={() => c.approve(p.id)}>Aprobar</button>
-              <button onClick={() => c.discard(p.id)}>Descartar</button>
-            </div>
-          )) : <p className="pres">No hay notas pendientes.</p>}
-          <h3>Reportes</h3>
-          {c.reports.length ? c.reports.map((r) => (
-            <div className="mod-row" key={r.id}><p>{r.body}</p>
-              <button onClick={() => c.removeNote(r)}>Quitar nota</button>
-              <button onClick={() => c.ignoreReport(r.id)}>Ignorar</button>
-            </div>
-          )) : <p className="pres">No hay reportes.</p>}
-          {k.ready && (<>
-            <h3>Cartas reportadas</h3>
-            {k.reported.length ? k.reported.map((r) => (
-              <div className="mod-row" key={r.report_id}>{r.reason && r.reason !== "other" && <p className="small">{T.reasons[r.reason]}</p>}<p>{r.body}</p>
-                <button onClick={() => k.resolve(r.report_id, true)}>Terminar esa conversación</button>
-                <button onClick={() => k.resolve(r.report_id, false)}>Ignorar</button>
-              </div>
-            )) : <p className="pres">No hay cartas reportadas.</p>}
-          </>)}
-        </div>
-      )}
     </section>
   );
 }

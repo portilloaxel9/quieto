@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { UI } from "@quieto/core";
 import { Header, Icon } from "../components/ui";
+import { supabase } from "../lib/supabase";
 import type { useCartas, Carta as CartaT, Motivo } from "../lib/useCartas";
 
 type K = ReturnType<typeof useCartas>;
 const T = UI.cartas;
 
 /**
- * Una conversación lenta: cartas que llegan en un rato, una a la vez.
- * Sin "escribiendo…", sin visto, sin horas exactas. Se puede terminar, bloquear y reportar.
+ * Un chat tranquilo: los mensajes llegan al instante y se pueden mandar varios seguidos (con un tope suave, en la base).
+ * Sin "escribiendo…", sin visto, sin "en línea" y sin horas. Se puede terminar, bloquear y reportar.
+ * Lo nuevo se avisa con un toque sin contenido por un canal del chat; el texto siempre se lee de la base, con permiso.
  */
 export function Carta({ id, k, onBack, onHelp }: { id: string; k: K; onBack: () => void; onHelp: () => void }) {
   const conv = k.list.find((c) => c.id === id);
@@ -19,30 +21,42 @@ export function Carta({ id, k, onBack, onHelp }: { id: string; k: K; onBack: () 
   const [ask, setAsk] = useState<"" | "end" | "block">("");
   const [reported, setReported] = useState<string[]>([]);
   const [why, setWhy] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   const [worry, setWorry] = useState(false);
   const end = useRef<HTMLDivElement>(null);
 
   const refresh = async () => setCartas(await k.letters(id));
+  const ping = useRef<ReturnType<NonNullable<typeof supabase>["channel"]> | null>(null);
   useEffect(() => {
     void refresh();
-    // Sin apuro: se mira cada un minuto, nada en vivo.
-    const t = setInterval(() => { if (document.visibilityState === "visible") { void refresh(); void k.load(); } }, 60000);
-    return () => clearInterval(t);
+    // Cuando la otra luz escribe, llega un toque sin contenido y se lee de nuevo. Por las dudas, también se mira cada tanto.
+    const ch = supabase?.channel(`chat-${id}`, { config: { broadcast: { self: false } } });
+    ch?.on("broadcast", { event: "nuevo" }, () => { void refresh(); }).subscribe();
+    ping.current = ch ?? null;
+    const t = setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 12000);
+    const v = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", v);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", v); if (ch) void supabase?.removeChannel(ch); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [cartas.length]);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end", behavior: "smooth" }); }, [cartas.length]);
 
   const open = conv?.status === "open";
-  const last = cartas[cartas.length - 1];
-  const waiting = open && last?.mine === true;
 
   const send = async () => {
-    if (!mine.trim() || busy) return;
+    const text = mine.trim();
+    if (!text || busy) return;
     setBusy(true);
-    const m = await k.send(id, mine);
+    const m = await k.send(id, text);
     setBusy(false);
     if (m) return setNote(m);
-    setMine(""); setNote(T.sentNote); void refresh();
+    setMine(""); setNote("");
+    void refresh();
+    void ping.current?.send({ type: "broadcast", event: "nuevo", payload: {} });
+  };
+  // En la compu, Enter manda y Shift+Enter baja de renglón. En el celular, el botón.
+  const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey && !matchMedia("(pointer: coarse)").matches) { e.preventDefault(); void send(); }
   };
 
   const sendReport = async (letter: string, r: Motivo) => {
@@ -63,13 +77,19 @@ export function Carta({ id, k, onBack, onHelp }: { id: string; k: K; onBack: () 
   return (
     <section className="view carta">
       <Header title={T.title} subtitle={T.sub} onBack={onBack} onHelp={onHelp} />
-      <div className="cartas" aria-live="polite">
+      <p className="small chat-quiet">{T.quiet}{cartas.some((c) => !c.mine) ? ` ${T.tapToReport}` : ""}</p>
+      <div className="chat" aria-live="polite">
         {cartas.length === 0 && <p className="soft">{T.empty}</p>}
-        {cartas.map((c) => (
-          <article key={c.id} className={"letra" + (c.mine ? " mine" : "")}>
-            <p className="who">{c.mine ? T.mine : T.theirs}</p>
-            <p className="body">{c.body}</p>
-            {!c.mine && (
+        {cartas.map((c, i) => (
+          <article key={c.id} className={"burbuja" + (c.mine ? " mine" : "") + (cartas[i - 1]?.mine === c.mine ? " seguida" : "")}>
+            <p className="sr-only">{c.mine ? T.mine : T.theirs}:</p>
+            {c.mine ? <p className="body">{c.body}</p> : (
+              // Reportar no se muestra en cada mensaje: se toca el mensaje y aparece.
+              <button className="body-btn" aria-expanded={picked === c.id} onClick={() => setPicked(picked === c.id ? null : c.id)}>
+                <span className="body">{c.body}</span>
+              </button>
+            )}
+            {!c.mine && (picked === c.id || why === c.id || reported.includes(c.id)) && (
               reported.includes(c.id) ? <p className="small">{T.reported}</p>
               : why === c.id ? (
                 <div className="why" role="group" aria-label={T.reportWhy}>
@@ -100,16 +120,14 @@ export function Carta({ id, k, onBack, onHelp }: { id: string; k: K; onBack: () 
       )}
 
       {open ? (
-        waiting ? <p className="small">{T.waitNote}</p> : (
-          <>
-            <div className="leave">
-              <textarea rows={3} aria-label={T.label} maxLength={500} value={mine} placeholder={T.placeholder}
-                autoComplete="off" autoCorrect="on" spellCheck onChange={(e) => setMine(e.target.value)} />
-              <button onClick={send} disabled={busy || !mine.trim()} aria-label={T.send}>{Icon.enviar}</button>
-            </div>
-            <p className="small">{T.rules}</p>
-          </>
-        )
+        <>
+          <div className="leave chat-leave">
+            <textarea rows={1} aria-label={T.label} maxLength={500} value={mine} placeholder={T.placeholder}
+              autoComplete="off" autoCorrect="on" spellCheck onKeyDown={onKey} onChange={(e) => { setMine(e.target.value); if (note) setNote(""); }} />
+            <button onClick={send} disabled={busy || !mine.trim()} aria-label={T.send}>{Icon.enviar}</button>
+          </div>
+          <p className="small">{T.rules}</p>
+        </>
       ) : (
         <p className="soft">{conv?.status === "invited" ? T.waitingInvite : T.ended}</p>
       )}

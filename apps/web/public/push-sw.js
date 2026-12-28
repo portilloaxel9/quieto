@@ -1,7 +1,7 @@
 // Aviso de carta (opcional, apagado por defecto). Lo suma el service worker de la app.
-// El aviso nunca trae el texto de la carta ni quién la mandó: solo "Te llegó una carta".
+// El aviso nunca trae el texto ni quién lo mandó: solo "Te escribieron."
 self.addEventListener("push", (event) => {
-  let d = { title: "quieto", body: "Te llegó una carta.", tag: "carta", url: "/?cartas" };
+  let d = { title: "quieto", body: "Te escribieron.", tag: "carta", url: "/?cartas" };
   try { d = { ...d, ...event.data.json() }; } catch (e) { /* aviso por defecto */ }
   event.waitUntil(self.registration.showNotification(d.title, {
     body: d.body, tag: d.tag, renotify: false, silent: true,

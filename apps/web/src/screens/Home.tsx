@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { TAGLINE, UI, momentLine, OTHERS_NOW, REPLIED_NOW, type TopicId } from "@quieto/core";
+import { TAGLINE, UI, WELCOME, momentLine, OTHERS_NOW, REPLIED_NOW, type TopicId } from "@quieto/core";
 import { Motes } from "../components/Motes";
 import { Lockup } from "../components/Logo";
 import { Icon, Soul } from "../components/ui";
@@ -12,12 +12,8 @@ export function Home({ go, lit, topics, onNow, others = 0, replied = false }: { 
   // La línea del momento del día se actualiza sola (cada diez minutos alcanza).
   const [hour, setHour] = useState(() => new Date().getHours());
   useEffect(() => { const t = setInterval(() => setHour(new Date().getHours()), 600000); return () => clearInterval(t); }, []);
-  const spaces: { id: Screen; label: string }[] = [
-    { id: "apagar", label: "Descansar" },
-    { id: "soltar", label: "Soltar" },
-    { id: "salas", label: "Salas" },
-    { id: "compania", label: "Compañía" },
-  ];
+  // Cada espacio dice qué hace por vos, no solo su nombre.
+  const spaces = WELCOME.spaces as readonly { id: Screen & keyof typeof Icon; name: string; line: string }[];
   return (
     <section className="view home-view">
       <Motes />
@@ -35,10 +31,11 @@ export function Home({ go, lit, topics, onNow, others = 0, replied = false }: { 
       <button className="main now-btn" onClick={onNow}>{Icon.ahora}{UI.ahora.button}</button>
       <nav className="spaces">
         {spaces.map((s) => (
-          <div className="sp" key={s.id}>
-            <button onClick={() => go(s.id)} aria-label={s.label}>{Icon[s.id]}</button>
-            {s.label}
-          </div>
+          <button className="sp" key={s.id} onClick={() => go(s.id)}>
+            <span className="sp-ico" aria-hidden="true">{Icon[s.id]}</span>
+            <b>{s.name}</b>
+            <span className="sp-line">{s.line}</span>
+          </button>
         ))}
       </nav>
       {/* Solo personas de verdad: las luces de quieto no cuentan acá. */}
