@@ -31,7 +31,7 @@
   .intro p { max-width: 38em; margin: 0 0 14px; }
   .spaces { display: grid; gap: 70px; margin-top: 40px; }
   .space { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-  .space:nth-child(even) .phone { order: -1; }
+  .space:nth-child(even) .phone-wrap { order: -1; }
   .space p { margin: 0 0 10px; max-width: 30em; }
   .ico { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--profundidad); background: var(--refugio); display: grid; place-items: center; color: var(--claro); margin-bottom: 14px; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
@@ -56,7 +56,7 @@
   footer a { color: var(--niebla); }
   @media (max-width: 820px) {
     .hero, .space { grid-template-columns: 1fr; gap: 34px; }
-    .space:nth-child(even) .phone { order: 0; }
+    .space:nth-child(even) .phone-wrap { order: 0; }
     .grid { grid-template-columns: 1fr; }
     .hero { padding-top: 16px; text-align: left; }
   }
@@ -104,3 +104,18 @@
   }
 }
 @keyframes llega { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+
+/* Las capturas flotan apenas, cada una a su ritmo (sube y baja 6 px, en 9 a 11 s), y al bajar por la página
+   se desplazan un poco más lento que el texto. Nada que parpadee; con movimiento reducido quedan quietas. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing .phone { animation: flota 10s cubic-bezier(.45, 0, .55, 1) infinite; animation-delay: -3s; }
+  .landing .space:nth-child(2) .phone { animation-duration: 11s; animation-delay: -7s; }
+  .landing .space:nth-child(3) .phone { animation-duration: 9.4s; animation-delay: -1s; }
+  .landing .space:nth-child(4) .phone { animation-duration: 10.6s; animation-delay: -5s; }
+  @supports (animation-timeline: view()) {
+    .landing .phone-wrap { animation: deriva linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}
+@keyframes flota { 0%, 100% { translate: 0 -6px; } 50% { translate: 0 6px; } }
+@keyframes deriva { from { transform: translateY(28px); } to { transform: translateY(-28px); } }
+.phone-wrap { justify-self: center; }
