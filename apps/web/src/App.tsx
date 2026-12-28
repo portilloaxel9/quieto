@@ -37,7 +37,10 @@ function morph(update: () => void) {
   // Desde la primera transición, las pantallas ya no hacen su propio fundido: lo hace la transición.
   // (Sacar la clase al terminar volvía a disparar el fundido: la pantalla parpadeaba.)
   document.documentElement.classList.add("vt");
-  d.startViewTransition(() => flushSync(update));
+  const t = d.startViewTransition(() => flushSync(update)) as unknown as { ready?: Promise<void>; finished?: Promise<void>; updateCallbackDone?: Promise<void> };
+  // Si el navegador corta la transición (por ejemplo, cuando aparece o se va la barra del celu), la pantalla
+  // igual cambia: no es un error para nadie.
+  [t.ready, t.finished, t.updateCallbackDone].forEach((x) => x?.catch(() => {}));
 }
 
 export type Screen = "home" | "apagar" | "soltar" | "salas" | "compania" | "cartas" | "chats" | "avisos" | "cuenta" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad" | "panel";
@@ -159,6 +162,10 @@ export function App() {
 
   // Hasta saber si hay una sesión guardada, solo la noche (sin flash de la Bienvenida).
   // Mientras se sabe si hay sesión: la q se enciende despacio, sola, en la noche.
+  // Al entrar (después de la Bienvenida), Inicio arranca desde arriba, no a mitad de pantalla.
+  const isGated = accountRequired ? !session.isLinked : !session.welcomed;
+  useEffect(() => { if (!isGated) window.scrollTo(0, 0); }, [isGated]);
+
   if (!session.ready) return <main className="app loading"><Mark size={72} animated label="quieto" /></main>;
 
   // Para usar quieto hace falta cuenta de Google. La Ayuda nunca: se puede abrir sin cuenta.
@@ -200,7 +207,9 @@ export function App() {
     }} />
   );
   if (gated) {
-    if (screen === "ayuda") return <main className="app"><Ayuda onBack={home} /></main>;
+    // La Ayuda y Mi plan se abren siempre, sin cuenta y sin pasar por la Bienvenida.
+    if (screen === "ayuda") return <main className="app"><Ayuda onBack={home} onPlan={() => go("plan")} /></main>;
+    if (screen === "plan") return <main className="app"><Plan onBack={home} /></main>;
     // Para quien llega en el peor momento: respirar enseguida, sin recorrido ni cuenta.
     if (screen === "apagar") return <main className="app"><Apagar onBack={home} onHelp={() => go("ayuda")} lit={false} peers={0} topics={[]} now /></main>;
     if (screen === "terminos" || screen === "privacidad") return <main className="app">{legal}</main>;

@@ -330,7 +330,7 @@ export const UI = {
     leaveTitle: "Dejar una nota",
     leaveIn: "Se publica en",
     leaveAnywhere: "Todas las salas",
-    needAccount: "Para escribir o responder, entrá con Google. Leer, podés siempre.",
+    needAccount: "Leer, podés siempre. Para escribir o responder, entrá con tu cuenta de Google.",
     needAccountReply: "Para responder, entrá con Google.",
     unavailable: "Las salas todavía no están disponibles. Mientras, están las notas de quieto.",
     yours: "Te respondieron",
@@ -414,19 +414,19 @@ export const UI = {
     without: "Sin cuenta podés seguir usando Descansar, Soltar y Ayuda.",
     compania: {
       title: "Compañía",
-      body: "Compañía es para personas reales. Para entrar, guardá tu luz con Google: nadie va a ver tu nombre ni tu mail.",
+      body: "Compañía es para personas reales. Para entrar, usá tu cuenta de Google (la misma de tu Gmail). Nadie va a ver tu nombre ni tu mail.",
     },
     contar: {
       title: "Personalizar",
-      body: "Para que quieto te acompañe con lo que te está pasando, guardá tu luz con Google. Así lo que elijas te sigue a cualquier dispositivo.",
+      body: "Para que la app te acompañe con lo que te está pasando, entrá con tu cuenta de Google (la misma de tu Gmail). Así lo que elijas no se pierde si cambiás de celu.",
     },
     chats: {
       title: "Chats",
-      body: "Los chats son entre personas reales. Para hablar con alguien, guardá tu luz con Google: nadie va a ver tu nombre ni tu mail.",
+      body: "Los chats son entre personas reales. Para hablar con alguien, entrá con tu cuenta de Google (la misma de tu Gmail). Nadie va a ver tu nombre ni tu mail.",
     },
     avisos: {
       title: "Avisos",
-      body: "Los avisos son de tus notas y tus chats. Para tenerlos, guardá tu luz con Google: nadie va a ver tu nombre ni tu mail.",
+      body: "Los avisos son de tus notas y tus chats. Para tenerlos, entrá con tu cuenta de Google (la misma de tu Gmail). Nadie va a ver tu nombre ni tu mail.",
     },
   },
   /** El menú de abajo, en Inicio: lo tuyo, a mano, sin distraer de los cuatro espacios. */
@@ -461,7 +461,7 @@ export const UI = {
     yourLight: "Tu luz",
     sub: "Guardarla es opcional.",
     linked: "Entraste con Google. Podés entrar desde otro dispositivo.",
-    unlinked: "Ya estás adentro, sin cuenta. Si querés usar quieto en otro dispositivo, podés guardar tu luz.",
+    unlinked: "Ya estás adentro, sin cuenta. Si querés no perder lo tuyo o usar la app en otro celu, entrá con tu cuenta de Google.",
     privacy: "Nunca mostramos tu mail a nadie.",
     situation: "Lo que te está pasando",
     signOut: "Cerrar sesión",
