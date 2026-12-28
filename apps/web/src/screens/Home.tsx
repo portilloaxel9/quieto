@@ -17,17 +17,16 @@ export function Home({ go, lit, topics, others = 0, replied = false }: { go: (s:
   return (
     <section className="view home-view">
       <Motes />
-      <div style={{ width: "100%", display: "grid", gridTemplateColumns: "88px 1fr 88px", alignItems: "center" }}>
+      <div className="home-top">
         <span />
         <h1 className="logo-h lockup"><Lockup height={35} animated /></h1>
-        <button className="back your-light" onClick={() => go("contar")}>{Icon.contar}<span>{UI.contar.entryShort}</span></button>
+        <button className="back your-light" aria-label={UI.contar.entryShort} onClick={() => go("contar")}>{Icon.contar}<span aria-hidden="true">{UI.contar.entryShort}</span></button>
       </div>
       <div className="soul-touch" onClick={touch} role="presentation"><Soul variant="home" lit={lit || touched} /></div>
       <div className="tag-pair">
         <p className="tag">{TAGLINE}</p>
         <p className="moment" key={hour}>{momentLine(hour)}</p>
       </div>
-      {/* Para el peor momento: un toque y ya está respirando, sin menús. */}
       <nav className="spaces">
         {spaces.map((s) => (
           <button className="sp" key={s.id} onClick={() => go(s.id)}>

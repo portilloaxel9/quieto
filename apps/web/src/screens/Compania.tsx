@@ -98,6 +98,8 @@ export function Compania({ onBack, onHelp, c, k, onCarta, toast, litSelf, caller
   // De vez en cuando, una luz de quieto te acompaña (y dice que es de quieto).
   const houseRef = useRef(house);
   houseRef.current = house;
+  const callerRef = useRef(caller);
+  callerRef.current = caller;
   useEffect(() => {
     let t: number;
     const schedule = () => {
@@ -117,6 +119,31 @@ export function Compania({ onBack, onHelp, c, k, onCarta, toast, litSelf, caller
   }, []);
 
 
+  // La primera vez: una luz de quieto se enciende y espera, con una línea que invita a tocarla.
+  // Siempre devuelve la luz, y si el primer toque va a una persona que no responde, una luz de quieto acompaña igual.
+  const [invited, setInvited] = useState<number | null>(null);
+  const firstTime = useRef(false);
+  useEffect(() => {
+    try { firstTime.current = !localStorage.getItem("quieto.companiaVista"); } catch { firstTime.current = false; }
+    if (!firstTime.current) return;
+    const t = window.setTimeout(() => {
+      const me = lightsRef.current.find((l) => l.isMe);
+      const hs = lightsRef.current.filter((l) => isHouseLight(l.seed));
+      if (!hs.length) return;
+      // La más cercana a tu luz, para que se lea como una invitación y no como algo al azar.
+      const near = me ? [...hs].sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0]! : hs[0]!;
+      setInvited(near.seed);
+    }, 2400);
+    return () => clearTimeout(t);
+  }, []);
+  const seenFirst = () => {
+    if (!firstTime.current) return false;
+    firstTime.current = false;
+    setInvited(null);
+    try { localStorage.setItem("quieto.companiaVista", "1"); } catch { /* sin almacenamiento, vuelve a invitar: no pasa nada */ }
+    return true;
+  };
+
   // Tu compañía se ve viajar: una chispa sale de tu luz y llega a la que tocaste.
   const sparkTo = (seed: number) => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -131,6 +158,11 @@ export function Compania({ onBack, onHelp, c, k, onCarta, toast, litSelf, caller
     if (Date.now() - lastSent.current < 4000) return toast("Ya le llegó tu compañía");
     lastSent.current = Date.now();
     sparkTo(seed);
+    const first = seenFirst();
+    // Primer toque a una persona: si no devuelve la luz en un rato, te acompaña una luz de quieto (nunca te quedás sin respuesta).
+    if (first && !isHouseLight(seed) && seed !== caller && houseRef.current.length) {
+      window.setTimeout(() => { if (callerRef.current === null) onHouseLight(UI.compania.houseCame); }, 7000 + Math.random() * 3000);
+    }
     if (seed === caller) { setLit(seed); setTimeout(() => setLit(null), 2200); return onGiveBack(seed); }
     if (isHouseLight(seed)) {
       // Una luz de quieto siempre te devuelve la luz, un ratito después.
@@ -171,10 +203,10 @@ export function Compania({ onBack, onHelp, c, k, onCarta, toast, litSelf, caller
       <div className="sky" ref={skyRef}>
         {lights.map((l) => (
           <button key={l.seed}
-            className={[l.isMe && "me", (lit === l.seed || glow === l.seed || l.seed === caller || (l.isMe && litSelf)) && "lit"].filter(Boolean).join(" ")}
+            className={[l.isMe && "me", (lit === l.seed || glow === l.seed || invited === l.seed || l.seed === caller || (l.isMe && litSelf)) && "lit"].filter(Boolean).join(" ")}
             style={{ left: `${6 + l.x * 86}%`, top: `${8 + l.y * 78}%`, ["--d" as string]: `${l.wanderSeconds.toFixed(1)}s`, ["--o" as string]: `${l.wanderOffset.toFixed(1)}s`, ["--r" as string]: l.reverse ? "reverse" : "normal" }}
             aria-label={l.isMe ? "Tu luz" : l.seed === caller ? UI.compania.giveBack : isHouseLight(l.seed) ? UI.compania.houseLabel : "Acompañar esta luz"} onClick={() => tap(l.seed)}>
-            <MiniSoul me={l.isMe} lit={lit === l.seed || glow === l.seed || l.seed === caller || (l.isMe && litSelf)} />
+            <MiniSoul me={l.isMe} lit={lit === l.seed || glow === l.seed || invited === l.seed || l.seed === caller || (l.isMe && litSelf)} />
           </button>
         ))}
         {leaving.map((l) => (
@@ -186,7 +218,8 @@ export function Compania({ onBack, onHelp, c, k, onCarta, toast, litSelf, caller
       </div>
       <div className="sky-notes">
         <p className="pres">{!c.live ? UI.compania.offline : people <= 1 && house.length ? UI.compania.onlyHouse : presenceLabel(people)}</p>
-        {lights.length > 1 && <p className="small">{UI.compania.tap}</p>}
+        {invited !== null ? <p className="small first-try fade-in" role="status">{UI.compania.firstTry}</p>
+          : lights.length > 1 && <p className="small">{UI.compania.tap}</p>}
         {house.length > 0 && <p className="small">{UI.compania.house}</p>}
       </div>
       {writeTo !== null && (

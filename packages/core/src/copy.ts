@@ -170,6 +170,8 @@ export const UI = {
     fromSomeone: "De alguien que también estuvo acá",
     fromHouse: "De quieto",
     sent: "Le mandaste compañía",
+    /** La primera vez en Compañía: una luz de quieto se enciende y espera. Siempre devuelve la luz, así que esto es cierto. */
+    firstTry: "Probá tocar la luz encendida. Te va a volver.",
   },
   /** Chats (antes cartas): un chat tranquilo entre dos luces que aceptaron. Sin nombres, sin "escribiendo", sin visto, sin "en línea". */
   cartas: {

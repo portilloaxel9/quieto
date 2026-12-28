@@ -586,3 +586,16 @@ button:active:not(:disabled) { transform: scale(.97); }
 .switch.on::after { translate: 16px 0; background: var(--luz); }
 .harm-row b { color: var(--niebla); }
 .confirm-delete .quiet-row { justify-content: flex-start; padding-top: 6px; }
+
+/* Inicio, arriba: el logo al centro y Personalizar a la derecha. Con letra grande o pantallas angostas,
+   Personalizar queda solo como ícono (con su nombre para el lector de pantalla) y nada se pisa. */
+.home-top { width: 100%; display: grid; grid-template-columns: 88px 1fr 88px; align-items: center; }
+@media (max-width: 340px) {
+  .home-top { grid-template-columns: 48px 1fr 48px; }
+  .home-top .your-light { width: 48px; }
+  .home-top .your-light span { display: none; }
+  .home-top .lockup svg { max-width: 100%; height: auto; }
+}
+/* Los chips de Salas se tocan cómodos: 44 px de alto como mínimo. */
+.chips button { min-height: 44px; }
+.sky-notes .first-try { color: var(--niebla); }
