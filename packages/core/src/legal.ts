@@ -163,7 +163,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: "Tus derechos",
       body: [
-        "Podés borrar tu cuenta y todo lo tuyo desde la app: en Personalizar, \"Borrar mi cuenta\". Se borra en el momento y no se puede deshacer. Si no podés entrar, escribinos y la borramos nosotros.",
+        "Podés borrar tu cuenta y todo lo tuyo desde la app: en Mi cuenta, \"Borrar mi cuenta\". Se borra en el momento y no se puede deshacer. Si no podés entrar, escribinos y la borramos nosotros.",
         `Podés pedir en cualquier momento ver qué datos tuyos tenemos, corregirlos o borrarlos, escribiendo a ${mail()}. Te respondemos en 10 días corridos para verlos y en 5 días hábiles para corregirlos o borrarlos, como manda la Ley 25.326.`,
         "Si creés que no respetamos tus datos, podés hacer una denuncia ante la Agencia de Acceso a la Información Pública (argentina.gob.ar/aaip), que es la autoridad de control de la Ley 25.326.",
       ],
