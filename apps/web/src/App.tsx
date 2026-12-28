@@ -14,6 +14,9 @@ import { Soltar } from "./screens/Soltar";
 import { Compania } from "./screens/Compania";
 import { Carta } from "./screens/Carta";
 import { Ayuda } from "./screens/Ayuda";
+import { Chats } from "./screens/Chats";
+import { Avisos } from "./screens/Avisos";
+import { Cuenta } from "./screens/Cuenta";
 import { Contar } from "./screens/Contar";
 import { ConCuenta } from "./screens/ConCuenta";
 import { Legal } from "./screens/Legal";
@@ -22,7 +25,7 @@ import { Panel } from "./screens/Panel";
 import { readPref, writePref, SHARE_KEY } from "./lib/prefs";
 import { useSituation } from "./lib/useSituation";
 
-export type Screen = "home" | "apagar" | "soltar" | "salas" | "compania" | "cartas" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad" | "panel";
+export type Screen = "home" | "apagar" | "soltar" | "salas" | "compania" | "cartas" | "chats" | "avisos" | "cuenta" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad" | "panel";
 
 /**
  * Solo en desarrollo (?almas=6) o en una demo armada con VITE_DEMO=1: simula almas
@@ -109,7 +112,7 @@ export function App() {
     } else toast(same ? UI.compania.same : UI.compania.accompanied);
     try { navigator.vibrate?.(40); } catch { /* sin vibración */ }
   };
-  c.on.onInvite = () => { void k.load(); toast(UI.cartas.incoming); };
+  c.on.onInvite = () => { void k.load(); toast(UI.cartas.incoming, { label: UI.menu.chats, onClick: () => go("chats") }); };
   // Una nota recién aprobada que viajó hasta vos: se lee en Salas, donde vive todo lo escrito.
   c.on.onNote = () => { toast(UI.compania.noteArrived, { label: UI.compania.readNote, onClick: () => go("salas") }); };
 
@@ -131,7 +134,7 @@ export function App() {
     return () => window.removeEventListener("popstate", pop);
   }, []);
   useEffect(() => {
-    document.title = screen === "home" ? "quieto" : `${screen === "contar" ? UI.contar.screen : screen === "terminos" ? TERMS.title : screen === "privacidad" ? PRIVACY.title : UI[screen].title} · quieto`;
+    document.title = screen === "home" ? "quieto" : `${screen === "contar" ? UI.contar.screen : screen === "cuenta" ? UI.cuenta.title : screen === "terminos" ? TERMS.title : screen === "privacidad" ? PRIVACY.title : UI[screen].title} · quieto`;
   }, [screen]);
 
   // Hasta saber si hay una sesión guardada, solo la noche (sin flash de la Bienvenida).
@@ -158,7 +161,7 @@ export function App() {
   if (toCartas.current && !gated && session.isLinked) {
     toCartas.current = false;
     history.replaceState(null, "", location.pathname);
-    queueMicrotask(() => go("compania"));
+    queueMicrotask(() => go("chats"));
   }
   const toastEl = (
     <Toast text={toastText} action={toastAction} onHold={(h) => {
@@ -185,18 +188,21 @@ export function App() {
       {screen === "home" && <Home go={go} lit={lit} topics={sit.topics} others={session.isLinked ? c.others.length : 0} replied={replied} />}
       {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} topics={sit.topics} now={now} />}
       {screen === "soltar" && <Soltar onBack={home} onHelp={help} onBreathe={() => { setNow(true); go("apagar"); }} topics={sit.topics} />}
-      {screen === "salas" && <Salas onBack={home} onHelp={help} linked={session.isLinked} isModerator={isModerator} topics={sit.topics} leaveNote={c.leaveNote} toast={toast} onNeedAccount={() => go("contar")} />}
-      {(screen === "compania" || screen === "contar") && !session.isLinked && (
+      {screen === "salas" && <Salas onBack={home} onHelp={help} linked={session.isLinked} isModerator={isModerator} topics={sit.topics} leaveNote={c.leaveNote} toast={toast} onNeedAccount={() => go("cuenta")} />}
+      {(screen === "compania" || screen === "contar" || screen === "chats" || screen === "avisos") && !session.isLinked && (
         <ConCuenta what={screen} onBack={home} session={session} onLegal={(k) => go(k)} />
       )}
       {screen === "cartas" && session.isLinked && cartaId && <Carta id={cartaId} k={k} onBack={back} onHelp={help} />}
-      {(screen === "compania" || (screen === "cartas" && !cartaId)) && session.isLinked && <Compania onBack={home} onHelp={help} c={c} k={k} onCarta={(id) => { setCartaId(id); go("cartas"); }} toast={toast} litSelf={lit} caller={caller} onGiveBack={giveBack}
+      {(screen === "chats" || (screen === "cartas" && !cartaId)) && session.isLinked && <Chats onBack={home} onHelp={help} k={k} others={c.others.length} onCarta={(id) => { setCartaId(id); go("cartas"); }} onCompania={() => go("compania")} toast={toast} />}
+      {screen === "avisos" && session.isLinked && <Avisos onBack={home} onHelp={help} k={k} replied={replied} onSalas={() => go("salas")} onChats={() => go("chats")} toast={toast} />}
+      {screen === "cuenta" && <Cuenta onBack={home} onHelp={help} session={session} onLegal={(k) => go(k)} onPanel={isModerator && session.isLinked ? () => go("panel") : undefined} />}
+      {screen === "compania" && session.isLinked && <Compania onBack={home} onHelp={help} c={c} k={k} onChats={() => go("chats")} toast={toast} litSelf={lit} caller={caller} onGiveBack={giveBack}
         onHouseLight={(text) => { setLit(true); setTimeout(() => setLit(false), 2500); toast(text); try { navigator.vibrate?.(40); } catch { /* nada */ } }} />}
       {screen === "ayuda" && <Ayuda onBack={home} onPlan={() => go("plan")} />}
       {screen === "plan" && <Plan onBack={home} />}
       {screen === "panel" && session.isLinked && <Panel onBack={home} isModerator={isModerator} inCompania={c.others.length + 1} c={c} k={k} />}
       {(screen === "terminos" || screen === "privacidad") && legal}
-      {screen === "contar" && session.isLinked && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} session={session} onLegal={(k) => go(k)} onPanel={isModerator ? () => go("panel") : undefined} />}
+      {screen === "contar" && session.isLinked && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} />}
       {toastEl}
     </main>
   );

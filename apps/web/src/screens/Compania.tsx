@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { flyGlow } from "../lib/glowFlight";
-import { avisoDisable, avisoEnable, avisoOn, canNotify } from "../lib/aviso";
+import { Pacto } from "../components/Pacto";
 import { UI, houseLights, isHouseLight, placeLights, presenceLabel } from "@quieto/core";
 import { Header, MiniSoul } from "../components/ui";
 import type { useCompania } from "../lib/useCompania";
-import type { useCartas, Conversacion } from "../lib/useCartas";
+import type { useCartas } from "../lib/useCartas";
 
 type C = ReturnType<typeof useCompania>;
 type K = ReturnType<typeof useCartas>;
@@ -12,12 +12,12 @@ const T = UI.cartas;
 
 /**
  * Compañía, sin palabras: ves cuánta gente hay ahora y le mandás luz a alguien (o te llega luz).
- * Todo lo escrito vive en Salas; acá, además, están tus chats con las luces que aceptaron hablar.
+ * Todo lo escrito vive en Salas. Después de acompañar a una luz real se la puede invitar a hablar; los chats tienen su pantalla (menú de abajo).
  */
-export function Compania({ onBack, onHelp, c, k, onCarta, toast, litSelf, caller, onGiveBack, onHouseLight }: {
+export function Compania({ onBack, onHelp, c, k, onChats, toast, litSelf, caller, onGiveBack, onHouseLight }: {
   onBack: () => void; onHelp: () => void; c: C; toast: (t: string) => void; litSelf: boolean;
   /** Chats: invitar a una luz a hablar y abrir un chat. */
-  k: K; onCarta: (id: string) => void;
+  k: K; onChats: () => void;
   /** La luz de quien te acaba de acompañar: tocarla le devuelve la luz. */
   caller: number | null; onGiveBack: (to: number) => void;
   /** Una luz de quieto te acompaña o te devuelve la luz: se enciende la tuya y se avisa qué fue. */
@@ -28,17 +28,6 @@ export function Compania({ onBack, onHelp, c, k, onCarta, toast, litSelf, caller
   const [writeTo, setWriteTo] = useState<number | null>(null);
   // El pacto se pide una sola vez, justo antes de invitar o aceptar; después sigue lo que se quería hacer.
   const [pactFor, setPactFor] = useState<null | (() => Promise<void> | void)>(null);
-  const [pactAge, setPactAge] = useState(false);
-  // Aviso de carta: apagado por defecto; solo se prende si la persona lo pide.
-  const [aviso, setAviso] = useState(false);
-  const [avisoBusy, setAvisoBusy] = useState(false);
-  useEffect(() => { void avisoOn().then(setAviso); }, []);
-  const toggleAviso = async () => {
-    setAvisoBusy(true);
-    if (aviso) { await avisoDisable(); setAviso(false); toast(T.notifyOff); }
-    else { const m = await avisoEnable(); if (m) toast(m); else { setAviso(true); toast(T.notifyOn); } }
-    setAvisoBusy(false);
-  };
   const writeTimer = useRef(0);
   const lastSent = useRef(0);
   // Las luces de quieto van y vienen solas; se recalculan cada medio minuto.
@@ -191,12 +180,6 @@ export function Compania({ onBack, onHelp, c, k, onCarta, toast, litSelf, caller
     c.nudgeInvite(seed);
     toast(T.invited);
   };
-  const stateOf = (v: Conversacion) =>
-    v.status === "closed" ? T.closed
-      : v.status === "invited" ? T.waitingInvite
-      : v.letters === 0 ? T.noneYet : v.my_turn ? T.yourTurn : T.theirTurn;
-
-
   return (
     <section className="view">
       <Header title={UI.compania.title} subtitle={UI.compania.sub} onBack={onBack} onHelp={onHelp} />
@@ -228,47 +211,10 @@ export function Compania({ onBack, onHelp, c, k, onCarta, toast, litSelf, caller
           <button className="ghost-btn" onClick={invite}>{T.write}</button>
         </div>
       )}
-      {pactFor && (
-        <div className="pacto fade-in" role="group" aria-labelledby="pacto-t">
-          <h2 className="part" id="pacto-t">{T.pactTitle}</h2>
-          <ul>{T.pactLines.map((l) => <li key={l}>{l}</li>)}</ul>
-          <label className="check">
-            <input type="checkbox" checked={pactAge} onChange={(e) => setPactAge(e.target.checked)} />
-            <span>{T.pactAge}</span>
-          </label>
-          <div className="acts">
-            <button disabled={!pactAge} onClick={async () => { const m = await k.acceptPact(); if (m) return toast(m); const go = pactFor; setPactFor(null); void go(); }}>{T.pactOk}</button>
-            <button className="link quiet-link" onClick={() => setPactFor(null)}>{T.cancel}</button>
-          </div>
-        </div>
-      )}
+      {pactFor && <Pacto k={k} toast={toast} onDone={() => { const go = pactFor; setPactFor(null); void go(); }} onCancel={() => setPactFor(null)} />}
       {k.ready && (
-        <div className="cartas-list">
-          <h2 className="part">{T.section}</h2>
-          {/* Sin chats todavía: si no hay otras personas (solo luces de quieto), se dice, así no parece que no anda. */}
-          {k.list.length === 0 && <p className="small">{c.others.length === 0 ? T.sectionAlone : T.sectionNote}</p>}
-          {canNotify && (
-            <label className="check notify">
-              <input type="checkbox" checked={aviso} disabled={avisoBusy} onChange={toggleAviso} />
-              <span>{T.notify}<small>{T.notifyHint}</small></span>
-            </label>
-          )}
-          {k.list.map((v) => v.status === "invited" && v.invited_me ? (
-            <div key={v.id} className="carta-row invite">
-              <MiniSoul />
-              <p>{T.incoming}</p>
-              <div className="acts">
-                <button onClick={() => { const go = async () => { const m = await k.answer(v.id, true); if (m) toast(m); else onCarta(v.id); }; if (k.pact) void go(); else setPactFor(() => go); }}>{T.accept}</button>
-                <button className="link quiet-link" onClick={async () => { const m = await k.answer(v.id, false); toast(m || T.declined); }}>{T.decline}</button>
-              </div>
-            </div>
-          ) : (
-            <button key={v.id} className={"carta-row" + (v.status === "closed" ? " done" : "")} onClick={() => onCarta(v.id)}>
-              <MiniSoul lit={v.status === "open" && v.my_turn && v.letters > 0} />
-              <span>{T.someone}</span>
-              <span className="state">{stateOf(v)}</span>
-            </button>
-          ))}
+        <div className="to-chats">
+          <button className="link quiet-link" onClick={onChats}>{T.section} ›</button>
         </div>
       )}
 

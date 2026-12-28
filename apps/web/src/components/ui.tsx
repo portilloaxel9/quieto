@@ -95,6 +95,13 @@ export const Icon: Record<string, ReactNode> = {
   marron: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M5 10v4M9 7v10M13 9v6M17 5v14M21 10v4" /></svg>,
   silencio: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M4 9h3l5-4v14l-5-4H4ZM16 9l5 6M21 9l-5 6" /></svg>,
   enviar: <svg width="18" height="18" viewBox="0 0 24 24" {...s} stroke="#a9b8ff"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4Z" /></svg>,
+  contar22: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>,
+  /** Chats: una sola burbuja, redonda, con su colita. */
+  chats: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M12 4.5c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1.1 0-2.2-.2-3.2-.5L4.5 19.5l1.3-3.6C4.4 14.7 3.5 13.2 3.5 11.5c0-3.9 3.8-7 8.5-7Z" /></svg>,
+  /** Avisos: una luz que llega desde arriba, como la luciérnaga que trae algo. */
+  avisos: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><circle cx="11" cy="14" r="5" fill="currentColor" stroke="none" /><circle cx="18.2" cy="5.8" r="1.6" fill="currentColor" stroke="none" /></svg>,
+  /** Mi cuenta: tu luz, con su anillo. */
+  micuenta: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="8" /></svg>,
   contar: <svg width="18" height="18" viewBox="0 0 24 24" {...s}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>,
   /** La chispa: una luz y dos más chicas detrás, con aire entre ellas. */
   chispa: <svg width="18" height="18" viewBox="0 0 24 24" fill="#a9b8ff"><circle cx="8" cy="16" r="2.2" /><circle cx="14" cy="10" r="1.5" /><circle cx="18.4" cy="5.6" r="1" /></svg>,

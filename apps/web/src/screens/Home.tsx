@@ -15,13 +15,10 @@ export function Home({ go, lit, topics, others = 0, replied = false }: { go: (s:
   // Cada espacio dice qué hace por vos, no solo su nombre.
   const spaces = WELCOME.spaces as readonly { id: Screen & keyof typeof Icon; name: string; line: string }[];
   return (
+    <>
     <section className="view home-view">
       <Motes />
-      <div className="home-top">
-        <span />
-        <h1 className="logo-h lockup"><Lockup height={35} animated /></h1>
-        <button className="back your-light" aria-label={UI.contar.entryShort} onClick={() => go("contar")}>{Icon.contar}<span aria-hidden="true">{UI.contar.entryShort}</span></button>
-      </div>
+      <h1 className="logo-h lockup home-logo"><Lockup height={35} animated /></h1>
       <div className="soul-touch" onClick={touch} role="presentation"><Soul variant="home" lit={lit || touched} /></div>
       <div className="tag-pair">
         <p className="tag">{TAGLINE}</p>
@@ -39,7 +36,18 @@ export function Home({ go, lit, topics, others = 0, replied = false }: { go: (s:
       {/* Solo personas de verdad: las luces de quieto no cuentan acá. */}
       {replied && <button className="link others-now fade-in" onClick={() => go("salas")}>{REPLIED_NOW}</button>}
       {!replied && others > 0 && <button className="link others-now fade-in" onClick={() => go("compania")}>{OTHERS_NOW}</button>}
-      {/* La Ayuda no está en Inicio: se abre desde arriba en cada espacio y desde Personalizar. */}
+      {/* La Ayuda no está en Inicio: se abre desde arriba en cada espacio y desde Mi cuenta. */}
     </section>
+    {/* Lo tuyo va abajo, a mano y tenue, sin competir con los cuatro espacios. Sin números ni puntos: nada que te apure.
+        Va fuera de la sección, porque su fundido de entrada movería un elemento fijo. */}
+    <nav className="bottom-menu" aria-label={UI.menu.label}>
+      {(["contar", "chats", "avisos", "cuenta"] as const).map((id) => (
+        <button key={id} onClick={() => go(id)}>
+          <span aria-hidden="true">{Icon[id === "contar" ? "contar22" : id === "cuenta" ? "micuenta" : id]}</span>
+          <span>{UI.menu[id]}</span>
+        </button>
+      ))}
+    </nav>
+    </>
   );
 }

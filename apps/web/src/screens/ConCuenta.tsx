@@ -8,7 +8,7 @@ import type { Session } from "../lib/session";
  * y lo que elijas te sigue a cualquier dispositivo. Sin cuenta quedan Descansar, Soltar y Ayuda.
  */
 export function ConCuenta({ what, onBack, session, onLegal }: {
-  what: "compania" | "contar"; onBack: () => void; session: Session;
+  what: "compania" | "contar" | "chats" | "avisos"; onBack: () => void; session: Session;
   onLegal: (k: "terminos" | "privacidad") => void;
 }) {
   const [msg, setMsg] = useState("");

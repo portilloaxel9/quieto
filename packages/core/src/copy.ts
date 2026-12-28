@@ -392,9 +392,45 @@ export const UI = {
       title: "Personalizar",
       body: "Para que quieto te acompañe con lo que te está pasando, guardá tu luz con Google. Así lo que elijas te sigue a cualquier dispositivo.",
     },
+    chats: {
+      title: "Chats",
+      body: "Los chats son entre personas reales. Para hablar con alguien, guardá tu luz con Google: nadie va a ver tu nombre ni tu mail.",
+    },
+    avisos: {
+      title: "Avisos",
+      body: "Los avisos son de tus notas y tus chats. Para tenerlos, guardá tu luz con Google: nadie va a ver tu nombre ni tu mail.",
+    },
+  },
+  /** El menú de abajo, en Inicio: lo tuyo, a mano, sin distraer de los cuatro espacios. */
+  menu: {
+    label: "Lo tuyo",
+    contar: "Personalizar",
+    chats: "Chats",
+    avisos: "Avisos",
+    cuenta: "Mi cuenta",
+  },
+  /** La lista de chats, en su propia pantalla (antes estaba debajo del cielo de Compañía). */
+  chats: {
+    title: "Chats",
+    sub: "Sin nombres, sin apuro, sin visto.",
+    toCompania: "Ir a Compañía",
+  },
+  /** Avisos: lo nuevo, sin números ni urgencia, y el único aviso que se puede prender. */
+  avisos: {
+    title: "Avisos",
+    sub: "Lo nuevo, sin apuro.",
+    newTitle: "Lo nuevo",
+    none: "No hay nada nuevo. Está bien así.",
+    replied: "Alguien respondió una nota tuya.",
+    invite: "Una luz quiere hablar con vos.",
+    chat: "Te escribieron en un chat.",
+    settingsTitle: "En este dispositivo",
+    noPush: "Este navegador no permite avisos. Lo nuevo igual aparece acá.",
   },
   cuenta: {
-    title: "Tu cuenta",
+    title: "Mi cuenta",
+    screenSub: "Tu luz, tus datos y la app.",
+    yourLight: "Tu luz",
     sub: "Guardarla es opcional.",
     linked: "Entraste con Google. Podés entrar desde otro dispositivo.",
     unlinked: "Ya estás adentro, sin cuenta. Si querés usar quieto en otro dispositivo, podés guardar tu luz.",
@@ -411,7 +447,7 @@ export const UI = {
   },
   contar: {
     screen: "Personalizar",
-    screenSub: "Lo que te está pasando, tu cuenta y la app.",
+    screenSub: "Para que te acompañe con lo que te está pasando.",
     entryShort: "Personalizar",
     title: "¿Qué te está pasando?",
     sub: "Opcional. Elegí hasta tres.",
