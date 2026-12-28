@@ -49,7 +49,7 @@ export const TOPICS: readonly Topic[] = [
   },
   {
     id: "soledad", label: "Soledad",
-    anchors: ["Otras personas también pasan noches así. No es solo tuya.", "Apoyá una mano en el pecho. Eso también es compañía."],
+    anchors: ["Otras personas también pasan noches así. No es solo tuya.", "Apoyá una mano en el pecho. Eso también es compañía.", "Si tenés a alguien a quien mandarle un audio, puede ser hoy. Si no, quedate un rato acá."],
     soltar: { placeholder: "Lo que me gustaría contarle a alguien es…", questions: ["¿Con quién te gustaría estar ahora?", "¿Qué te haría sentir un poco de compañía hoy?", KIND_QUESTION] },
   },
   {
@@ -63,8 +63,8 @@ export const TOPICS: readonly Topic[] = [
     soltar: { placeholder: "Lo que no me deja dormir es…", questions: ["¿Qué te da vueltas en la cabeza?", "¿Qué puede esperar hasta mañana?", KIND_QUESTION] },
   },
   {
-    id: "presion", label: "Presión del trabajo o el estudio",
-    anchors: ["Por ahora no hay nada que entregar. Solo este respiro.", "Lo pendiente puede esperar diez minutos."],
+    id: "presion", label: "El laburo o la facu",
+    anchors: ["Por ahora no hay nada que entregar. Solo este respiro.", "Lo pendiente puede esperar diez minutos. El mundo sigue girando igual."],
     soltar: { placeholder: "Lo que tengo encima es…", questions: ["¿Qué es lo más urgente de verdad?", "¿Qué podés soltar, o pedirle a alguien?", KIND_QUESTION] },
   },
   {

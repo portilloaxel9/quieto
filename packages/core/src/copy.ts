@@ -8,6 +8,7 @@ export const ANCHORS: readonly string[] = [
   "Sentí el apoyo de tu cuerpo: la cama, la silla, el piso.",
   "Notá la temperatura del aire sobre tu piel.",
   "Mové despacio los dedos de las manos y de los pies.",
+  "Si tenés un mate o algo calentito cerca, sentí el calor en las manos.",
   "Estás acá. Este momento, nada más.",
 ];
 export const ANCHOR_INTERVAL_MS = 14000;
@@ -17,7 +18,7 @@ export const ANCHOR_INTERVAL_MS = 14000;
  * Nada de "dormite": alcanza con descansar.
  */
 export const SLEEP_LINES: readonly string[] = [
-  "Dejá el teléfono cerca. El sonido sigue.",
+  "Dejá el celu cerca. El sonido sigue.",
   "Aflojá la mandíbula. Y los hombros.",
   "Sentí cómo la cama te sostiene.",
   "No hace falta dormirse. Alcanza con descansar.",
@@ -39,6 +40,7 @@ export const AFTER_RELEASE: readonly string[] = [
   "Lo dejaste salir un rato.",
   "Podés quedarte un rato.",
   "No hace falta que se vaya todo de una vez.",
+  "Listo. Ya lo largaste.",
 ];
 /** Tenue, después de soltar: por si lo que se soltó era muy pesado. */
 export const AFTER_RELEASE_HELP = "Si todavía pesa mucho, la Ayuda está acá.";
@@ -52,6 +54,9 @@ export const HOUSE_NOTES: readonly string[] = [
   "Si no podés dormir, quedate un rato acá. No hay apuro.",
   "Respirar ya es hacer algo, aunque no lo parezca.",
   "Lo de hoy pesa mucho, ya sé. No siempre va a pesar igual.",
+  "Si hoy fue un día de esos, ya está. Mañana se arranca de nuevo, con calma.",
+  "Tomate un mate, un té, lo que tengas a mano. Acá nadie te apura.",
+  "Aunque el día venga cargado, este rato es tuyo.",
 ];
 
 export const NOTE_MAX_LENGTH = 160;
@@ -59,16 +64,16 @@ export const NOTE_MAX_LENGTH = 160;
 /** Una línea según la hora, abajo del tagline: acompaña el momento del día sin pedir nada. */
 export function momentLine(hour: number): string {
   if (hour < 6) return "Es tarde. No hace falta dormirse ya.";
-  if (hour < 12) return "Arrancá despacio. No hay apuro.";
-  if (hour < 19) return "Una pausa en el medio del día.";
-  return "Ya está. Podés bajar.";
+  if (hour < 12) return "Arrancá despacio. El día puede esperar un rato.";
+  if (hour < 19) return "Un recreo en el medio del día.";
+  return "Ya está el día. Podés bajar un cambio.";
 }
 /** Solo cuando hay personas de verdad en Compañía (nunca por las luces de quieto). */
 export const OTHERS_NOW = "Hay otras luces en Compañía ahora.";
 /** En Inicio, chico: alguien respondió una nota tuya y todavía no lo viste. Sin avisos: lo ves cuando volvés. */
 export const REPLIED_NOW = "Alguien respondió una nota tuya.";
 /** Compartir quieto: lo que se manda es solo esto y el link. */
-export const SHARE = { button: "Compartir quieto", title: "quieto", text: "Un lugar para bajar el volumen del mundo un rato. No tenés que hacer nada.", copied: "Copiamos el link." } as const;
+export const SHARE = { button: "Compartir quieto", title: "quieto", text: "Te paso esto: un lugar para bajar un cambio cuando todo pesa. No tenés que hacer nada.", copied: "Copiamos el link." } as const;
 
 /** El acceso a la Ayuda: siempre está, pero discreto (sin botón, sin ícono). */
 export const HELP_LINK = "Pedir ayuda profesional";
@@ -93,7 +98,7 @@ export const WELCOME = {
     { id: "compania", name: "Compañía", line: "Sentir que no estás solo, sin hablar" },
   ],
   google: "Continuar con Google",
-  googleFailed: "No se pudo ahora. Probá de nuevo en un momento.",
+  googleFailed: "No se pudo ahora. Probá de nuevo en un ratito.",
   /** solo en desarrollo, sin backend */
   enterDev: "Entrar sin cuenta",
   skip: "Saltear",
@@ -134,7 +139,7 @@ export const UI = {
     sound: "Sonido", volume: "Volumen", sleepLength: "Para dormir, apagar a los", noEnd: "Sin fin",
     anclarToggle: "Frases en vez de respirar", vibe: "Vibración", voice: "Voz",
     hint: "Si contar la respiración te incomoda, probá con frases.",
-    sleepSub: "Podés bloquear el teléfono. El sonido sigue.", sleepHint: "Tocá la pantalla para ver los controles.",
+    sleepSub: "Podés bloquear el celu. El sonido sigue.", sleepHint: "Tocá la pantalla para ver los controles.",
     /** Respirar con los ojos cerrados: la pantalla se apaga y te guían un tono que respira y, en Android, la vibración. */
     closed: "Con los ojos cerrados",
     closedSub: "Cerrá los ojos. Seguí el sonido.",
@@ -142,8 +147,8 @@ export const UI = {
     closedCue: "Seguí el sonido. Cuando termine, te aviso.",
     /** Al terminar Bajar la ansiedad: un toque opcional que queda solo en este dispositivo. */
     howLeave: "¿Cómo te vas?", leaveLighter: "Más liviano", leaveSame: "Igual",
-    leavePrivacy: "Queda solo en este teléfono.",
-    leaveThanksLighter: "Qué bueno.", leaveThanksSame: "Está bien. No siempre baja de una.",
+    leavePrivacy: "Queda solo en este celu.",
+    leaveThanksLighter: "Qué bien. Bancate un rato más acá, si querés.", leaveThanksSame: "Está bien. No siempre baja de una.",
     /** Observaciones, sin premio: solo lo que pasó, y solo con varias respuestas. */
     noticeLighter: "Las últimas veces, después de respirar, te fuiste un poco más liviano.",
     noticeSame: "Si respirar no te está ayudando, probá con frases (en Ajustar) o con Soltar.",
@@ -161,11 +166,11 @@ export const UI = {
   },
   ahora: { button: "Necesito bajar ahora" },
   soltar: {
-    title: "Soltar", sub: "Sacarte de encima lo que te da vueltas.", placeholder: "Acá podés soltarlo…",
+    title: "Soltar", sub: "Sacarte de encima lo que te da vueltas.", placeholder: "Largalo acá…",
     privacy: "No se guarda ni se envía. Nadie lo lee, ni nosotros.", hold: "Mantené apretado para soltarlo.", label: "Lo que te pesa",
     look: "Mirarlo antes de soltarlo", lookHide: "Ocultar preguntas",
     felt: "¿Pesa un poco menos?", feltYes: "Un poco", feltNo: "Todavía no",
-    feltYesLine: "Bien. Podés quedarte un rato, o soltar otra cosa.",
+    feltYesLine: "Bien. Podés quedarte un rato, o largar otra cosa.",
     feltNoLine: "Está bien. A veces hace falta más de una vez. Podés escribir otra cosa, o respirar un momento.",
     breathe: "Respirar 3 minutos",
   },
@@ -291,9 +296,9 @@ export const UI = {
     call: "Llamar a",
     review: "Este plan no reemplaza la ayuda de un profesional. Si podés, armalo con alguien de confianza.",
     sections: [
-      { id: "senales", title: "Señales de que se viene", placeholder: "Por ejemplo: no duermo, me encierro, todo me cuesta…" },
-      { id: "ayuda", title: "Lo que me ayuda a bajar", placeholder: "Una ducha, salir a caminar, respirar en quieto…" },
-      { id: "lugares", title: "Personas y lugares que me hacen bien", placeholder: "Una plaza, la casa de alguien, un café…" },
+      { id: "senales", title: "Señales de que se viene", placeholder: "Por ejemplo: no duermo, me encierro, todo me cuesta un montón…" },
+      { id: "ayuda", title: "Lo que me ayuda a bajar", placeholder: "Una ducha, un mate, salir a caminar, respirar en quieto…" },
+      { id: "lugares", title: "Personas y lugares que me hacen bien", placeholder: "Una plaza, la casa de una amiga, el café de la esquina…" },
       { id: "seguro", title: "Lo que puedo alejar de mí por un rato", placeholder: "Por ejemplo: dejarle algo a alguien de confianza…" },
       { id: "razones", title: "Mis razones para seguir", placeholder: "Lo que quiero, lo que me espera, quién me quiere…" },
     ],
@@ -345,7 +350,7 @@ export const UI = {
     loading: "Juntando los números…",
     denied: "Esto es solo para quienes cuidan quieto.",
     missing: "El panel todavía no está listo en la base. Falta aplicar la migración panel.",
-    failed: "No se pudieron traer los números. Probá de nuevo en un rato.",
+    failed: "No se pudieron traer los números. Probá de nuevo en un ratito.",
     refresh: "Actualizar",
     updated: "Actualizado a las",
     people: "Personas",
@@ -443,7 +448,7 @@ export const UI = {
     title: "Avisos",
     sub: "Lo nuevo, sin apuro.",
     newTitle: "Lo nuevo",
-    none: "No hay nada nuevo. Está bien así.",
+    none: "No hay nada nuevo. Y está bien así.",
     replied: "Alguien respondió una nota tuya.",
     invite: "Una luz quiere hablar con vos.",
     chat: "Te escribieron en un chat.",
@@ -466,7 +471,7 @@ export const UI = {
     deleteYes: "Sí, borrar todo",
     deleteNo: "Cancelar",
     deleting: "Borrando…",
-    deleted: "Tu cuenta y todo lo tuyo se borraron. Gracias por haber pasado por acá.",
+    deleted: "Tu cuenta y todo lo tuyo se borraron. Gracias por haber pasado por acá. Cuidate.",
   },
   contar: {
     screen: "Personalizar",

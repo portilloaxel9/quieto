@@ -30,7 +30,7 @@ export async function avisoOn(): Promise<boolean> {
 export async function avisoEnable(): Promise<string> {
   if (!canNotify || !supabase) return "Este dispositivo no puede recibir avisos.";
   const perm = await Notification.requestPermission();
-  if (perm !== "granted") return "Sin permiso no te podemos avisar. Lo podés cambiar en los ajustes del teléfono.";
+  if (perm !== "granted") return "Sin permiso no te podemos avisar. Lo podés cambiar en los ajustes del celu.";
   try {
     const { reg, sub: had } = await current();
     const sub = had ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(VAPID_PUBLIC_KEY) });

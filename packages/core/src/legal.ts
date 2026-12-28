@@ -116,7 +116,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: "En pocas palabras",
       body: [
-        `La app guarda lo mínimo para funcionar, y lo más delicado no sale de tu teléfono. No vendemos datos, no hay publicidad y no usamos herramientas de seguimiento. El responsable de tus datos es ${LEGAL_CONTACT.owner} (${mail()}).`,
+        `La app guarda lo mínimo para funcionar, y lo más delicado no sale de tu celu. No vendemos datos, no hay publicidad y no usamos herramientas de seguimiento. El responsable de tus datos es ${LEGAL_CONTACT.owner} (${mail()}).`,
       ],
     },
     {
