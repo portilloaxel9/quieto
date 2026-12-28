@@ -28,6 +28,8 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
   };
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const google = async () => {
     setBusy(true);
     const r = await session.linkProvider("google");
@@ -67,6 +69,26 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
         <a className="inline-link" href={SOURCE.url} target="_blank" rel="noopener noreferrer">{SOURCE.short}</a>
         {onPanel && <>{" · "}<button className="inline-link" onClick={onPanel}>{UI.panel.open}</button></>}
       </p>
+      {/* Tu cuenta es tuya: salir en este dispositivo o borrarla con todo lo suyo, sin pedirle nada a nadie. */}
+      {session.isLinked && !confirmDelete && (
+        <p className="small legal-links account-actions">
+          <button className="inline-link" onClick={() => void session.signOut()}>{UI.cuenta.signOut}</button>{" · "}
+          <button className="inline-link" onClick={() => setConfirmDelete(true)}>{UI.cuenta.delete}</button>
+        </p>
+      )}
+      {msg && session.isLinked && <p className="small" role="status">{msg}</p>}
+      {confirmDelete && (
+        <div className="confirm-delete" role="alertdialog" aria-labelledby="borrar-t" aria-describedby="borrar-d">
+          <p id="borrar-t" className="soft">{UI.cuenta.deleteTitle}</p>
+          <p id="borrar-d" className="small">{UI.cuenta.deleteBody}</p>
+          <div className="quiet-row">
+            <button className="link" disabled={deleting} onClick={async () => { setDeleting(true); const m = await session.deleteAccount(); if (m) { setMsg(m); setDeleting(false); setConfirmDelete(false); } }}>
+              {deleting ? UI.cuenta.deleting : UI.cuenta.deleteYes}
+            </button>
+            <button className="link" disabled={deleting} onClick={() => setConfirmDelete(false)}>{UI.cuenta.deleteNo}</button>
+          </div>
+        </div>
+      )}
       {/* Para que llegue a alguien a quien le haga falta: solo el link y una frase, nada tuyo. */}
       <button className="link quiet-link share-btn" onClick={share}>{SHARE.button}</button>
 

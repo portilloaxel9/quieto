@@ -4,7 +4,7 @@
  * Lo que va entre corchetes son datos que todavía faltan: completalos en LEGAL_CONTACT.
  */
 
-export const LEGAL_VERSION = "2026-12-26";
+export const LEGAL_VERSION = "2026-12-28";
 
 /** Datos de quien ofrece quieto. Vacíos, la app muestra el texto entre corchetes. */
 export const LEGAL_CONTACT = {
@@ -44,12 +44,15 @@ export const TERMS: LegalDoc = {
     },
     {
       title: "Quién ofrece quieto",
-      body: [`quieto lo ofrece ${LEGAL_CONTACT.owner}. Para cualquier consulta o pedido, escribí a ${mail()}.`],
+      body: [
+        `Esta app la ofrece ${LEGAL_CONTACT.owner}. Para cualquier consulta o pedido, escribí a ${mail()}.`,
+        "Estos Términos y la Privacidad los revisó un abogado. Los textos para los momentos difíciles (Ayuda, Mi plan y las frases que acompañan) los estamos revisando con un psicólogo.",
+      ],
     },
     {
       title: "Quién puede usarla",
       body: [
-        `quieto es solo para personas de ${LEGAL_CONTACT.minAge} años o más. Si sos menor, no uses quieto: hablá con una persona adulta de confianza.`,
+        `Esta app es solo para personas de ${LEGAL_CONTACT.minAge} años o más. Si sos menor, no uses quieto: hablá con una persona adulta de confianza.`,
         "La Ayuda se puede abrir siempre, a cualquier edad y sin cuenta.",
       ],
     },
@@ -113,7 +116,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: "En pocas palabras",
       body: [
-        `quieto guarda lo mínimo para funcionar, y lo más delicado no sale de tu teléfono. No vendemos datos, no hay publicidad y no usamos herramientas de seguimiento. El responsable de tus datos es ${LEGAL_CONTACT.owner} (${mail()}).`,
+        `La app guarda lo mínimo para funcionar, y lo más delicado no sale de tu teléfono. No vendemos datos, no hay publicidad y no usamos herramientas de seguimiento. El responsable de tus datos es ${LEGAL_CONTACT.owner} (${mail()}).`,
       ],
     },
     {
@@ -160,6 +163,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: "Tus derechos",
       body: [
+        "Podés borrar tu cuenta y todo lo tuyo desde la app: en Personalizar, \"Borrar mi cuenta\". Se borra en el momento y no se puede deshacer. Si no podés entrar, escribinos y la borramos nosotros.",
         `Podés pedir en cualquier momento ver qué datos tuyos tenemos, corregirlos o borrarlos, escribiendo a ${mail()}. Te respondemos en 10 días corridos para verlos y en 5 días hábiles para corregirlos o borrarlos, como manda la Ley 25.326.`,
         "Si creés que no respetamos tus datos, podés hacer una denuncia ante la Agencia de Acceso a la Información Pública (argentina.gob.ar/aaip), que es la autoridad de control de la Ley 25.326.",
       ],

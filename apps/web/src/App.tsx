@@ -68,6 +68,13 @@ export function App() {
   // Tocar el aviso de carta (/?cartas): entra a Compañía, donde están las cartas.
   const toCartas = useRef(new URLSearchParams(location.search).has("cartas"));
   // Panel (/?panel): cómo anda quieto, solo para quien modera.
+  // Volviendo de borrar la cuenta: una sola línea de despedida, y la dirección queda limpia.
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has("borrada")) return;
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => toast(UI.cuenta.deleted), 600);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const toPanel = useRef(new URLSearchParams(location.search).has("panel"));
 
   useEffect(() => { void checkModerator(session.userId).then(setModerator); }, [session.userId]);
@@ -153,6 +160,12 @@ export function App() {
     history.replaceState(null, "", location.pathname);
     queueMicrotask(() => go("compania"));
   }
+  const toastEl = (
+    <Toast text={toastText} action={toastAction} onHold={(h) => {
+      window.clearTimeout(toastTimer.current);
+      if (!h) toastTimer.current = window.setTimeout(() => { setToastText(null); setToastAction(null); }, 4000);
+    }} />
+  );
   if (gated) {
     if (screen === "ayuda") return <main className="app"><Ayuda onBack={home} /></main>;
     // Para quien llega en el peor momento: respirar enseguida, sin recorrido ni cuenta.
@@ -162,6 +175,7 @@ export function App() {
       <main className="app">
         <Welcome returning={session.welcomed || readLegal.current} onGoogle={session.enterWithGoogle} onHelp={() => go("ayuda")} onNow={() => go("apagar")} onLegal={(k) => { readLegal.current = true; go(k); }}
           onEnter={accountRequired ? undefined : session.enter} others={demoSouls ?? c.others} mySeed={c.mySeed} />
+        {toastEl}
       </main>
     );
   }
@@ -183,10 +197,7 @@ export function App() {
       {screen === "panel" && session.isLinked && <Panel onBack={home} isModerator={isModerator} inCompania={c.others.length + 1} c={c} k={k} />}
       {(screen === "terminos" || screen === "privacidad") && legal}
       {screen === "contar" && session.isLinked && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} session={session} onLegal={(k) => go(k)} onPanel={isModerator ? () => go("panel") : undefined} />}
-      <Toast text={toastText} action={toastAction} onHold={(h) => {
-        window.clearTimeout(toastTimer.current);
-        if (!h) toastTimer.current = window.setTimeout(() => { setToastText(null); setToastAction(null); }, 4000);
-      }} />
+      {toastEl}
     </main>
   );
 }

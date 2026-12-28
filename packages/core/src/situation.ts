@@ -3,7 +3,7 @@
  *
  * Solo temas de una lista cerrada: nunca texto libre, así se guarda lo mínimo.
  * Cada tema trae frases para Anclar, un disparador y preguntas para Soltar, y sirve para
- * acercar notas de Compañía escritas para quien pasa por algo parecido.
+ * acercar en Salas las notas de quien pasa por algo parecido.
  * La voz es la de quieto: rioplatense, suave, nada clínico ni motivacional.
  */
 
@@ -113,7 +113,7 @@ export function soltarFor(topics: readonly TopicId[], base: { placeholder: strin
   return t ? { placeholder: t.soltar.placeholder, questions: [...t.soltar.questions] } : { placeholder: base.placeholder, questions: [...base.questions] };
 }
 
-/** Notas de Compañía: primero las escritas para alguno de sus temas, sin dejar de mostrar las demás. */
+/** Muro de Salas ("Todas"): primero las notas de alguno de tus temas, sin dejar de mostrar las demás. */
 export function sortNotesFor<N extends { topic?: string | null }>(notes: readonly N[], topics: readonly TopicId[]): N[] {
   if (!topics.length) return [...notes];
   const mine = notes.filter((n) => n.topic && (topics as readonly string[]).includes(n.topic));

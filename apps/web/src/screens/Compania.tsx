@@ -212,7 +212,8 @@ export function Compania({ onBack, onHelp, c, k, onCarta, toast, litSelf, caller
       {k.ready && (
         <div className="cartas-list">
           <h2 className="part">{T.section}</h2>
-          {k.list.length === 0 && <p className="small">{T.sectionNote}</p>}
+          {/* Sin chats todavía: si no hay otras personas (solo luces de quieto), se dice, así no parece que no anda. */}
+          {k.list.length === 0 && <p className="small">{c.others.length === 0 ? T.sectionAlone : T.sectionNote}</p>}
           {canNotify && (
             <label className="check notify">
               <input type="checkbox" checked={aviso} disabled={avisoBusy} onChange={toggleAviso} />

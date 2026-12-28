@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NOTE_MAX_LENGTH, TOPICS, UI, topicLabel, type TopicId } from "@quieto/core";
+import { NOTE_MAX_LENGTH, TOPICS, UI, topicLabel, type TopicId, sortNotesFor } from "@quieto/core";
 import { Header } from "../components/ui";
 import { useSalas, type Motivo, type NotaMuro, type Respuesta } from "../lib/useSalas";
 
@@ -20,6 +20,7 @@ export function Salas({ onBack, onHelp, linked, isModerator, topics, leaveNote, 
   const [sala, setSala] = useState<TopicId | null>(topics[0] ?? null);
   const s = useSalas(sala, linked, isModerator);
   const [open, setOpen] = useState<string | null>(null);
+  const [writing, setWriting] = useState(false);
   const [mine, setMine] = useState("");
   const [noteSala, setNoteSala] = useState<string>(sala ?? "");
   const [noteMsg, setNoteMsg] = useState("");
@@ -53,8 +54,12 @@ export function Salas({ onBack, onHelp, linked, isModerator, topics, leaveNote, 
         ))}
       </nav>
 
-      {linked ? (
-        <div className="leave sala-leave">
+      {/* Primero se lee: escribir es un botón que abre la caja, así quien llega ve las notas enseguida. */}
+      {linked && !writing && (
+        <button className="write-note" onClick={() => setWriting(true)} aria-expanded={false} aria-controls="sala-nota">{T.write}</button>
+      )}
+      {linked ? (writing &&
+        <div className="leave sala-leave fade-in">
           <label className="sr-only" htmlFor="sala-nota">{UI.compania.noteLabel}</label>
           <textarea id="sala-nota" value={mine} maxLength={NOTE_MAX_LENGTH} rows={2} placeholder={UI.compania.notePlaceholder}
             spellCheck={false} autoCorrect="off" autoComplete="off" onChange={(e) => { setMine(e.target.value); setNoteMsg(""); }} />
@@ -66,6 +71,7 @@ export function Salas({ onBack, onHelp, linked, isModerator, topics, leaveNote, 
             <button onClick={leave} disabled={!mine.trim()}>{T.send}</button>
           </div>
           <p className="small">{noteMsg || UI.compania.noteInfo}</p>
+          <button className="link quiet-link" onClick={() => { setWriting(false); setNoteMsg(""); }}>{T.writeClose}</button>
         </div>
       ) : (
         <button className="link quiet-link need-account" onClick={onNeedAccount}>{T.needAccount}</button>
@@ -75,7 +81,8 @@ export function Salas({ onBack, onHelp, linked, isModerator, topics, leaveNote, 
 
       <div className="muro" aria-busy={s.loading}>
         {s.ready && !s.loading && s.notes.length === 0 && <p className="small">{T.empty}</p>}
-        {s.notes.map((n) => (
+        {/* En "Todas", primero las notas de lo que te está pasando, sin esconder las demás. */}
+        {(sala === null ? sortNotesFor(s.notes, topics) : s.notes).map((n) => (
           <Nota key={n.id} n={n} showTopic={sala === null} open={open === n.id} onToggle={() => setOpen(open === n.id ? null : n.id)}
             linked={linked} s={s} toast={toast} onNeedAccount={onNeedAccount} />
         ))}

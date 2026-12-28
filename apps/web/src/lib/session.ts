@@ -25,6 +25,10 @@ export interface Session {
   welcomed: boolean;
   /** false hasta saber si hay una sesión guardada: evita mostrar la Bienvenida un instante de más */
   ready: boolean;
+  /** Salir de la cuenta en este dispositivo (la luz y todo lo suyo quedan guardados). */
+  signOut: () => Promise<void>;
+  /** Borrar la cuenta y todo lo suyo, para siempre. Devuelve un mensaje si no se pudo. */
+  deleteAccount: () => Promise<string>;
   /** Un solo toque: crea la sesión anónima y entra. */
   enter: () => Promise<void>;
   /**
@@ -101,5 +105,28 @@ export function useSession(): Session {
     return { ok: true, message: "" };
   };
 
-  return { userId, isLinked, email, welcomed, ready, enter, enterWithGoogle, linkEmail, linkProvider };
+  // Lo que queda en este dispositivo y es de la cuenta (temas, avisos vistos). Descansar y Mi plan son del dispositivo y se quedan.
+  const forgetDevice = () => {
+    try { for (const k of ["quieto.situacion", "quieto.mismo", "quieto.vistoRespuestas"]) localStorage.removeItem(k); } catch { /* sin almacenamiento */ }
+  };
+
+  const signOut = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    forgetDevice();
+    location.replace("/");
+  };
+
+  const deleteAccount = async () => {
+    if (!supabase) return "No hay conexión ahora.";
+    const { error } = await supabase.rpc("delete_my_account");
+    if (error) return "No se pudo borrar ahora. Probá de nuevo en un rato, o escribinos.";
+    await supabase.auth.signOut({ scope: "local" });
+    forgetDevice();
+    try { localStorage.removeItem(WELCOMED_KEY); } catch { /* sin almacenamiento */ }
+    location.replace("/?borrada");
+    return "";
+  };
+
+  return { userId, isLinked, email, welcomed, ready, enter, enterWithGoogle, linkEmail, linkProvider, signOut, deleteAccount };
 }
