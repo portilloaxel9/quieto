@@ -643,3 +643,18 @@ button:active:not(:disabled) { transform: scale(.97); }
 ::view-transition-new(root) { animation: vtIn .6s .14s cubic-bezier(.22, .61, .36, 1) both; }
 /* Lo que flota encima (el aviso) no es parte de ninguna pantalla: queda quieto mientras cambian. */
 .toast { view-transition-name: aviso; }
+
+/* Inicio: lucecitas de personas reales cerca del alma. Planas, chicas, sin tocarla; vagan muy despacio. */
+.soul-touch { position: relative; }
+.presence { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.presence i { position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1);
+  border-radius: 50%; background: #a9b8ff; transform: translate(var(--x), var(--y)); opacity: 0; animation: presIn 2.4s ease-out forwards, wander var(--d) ease-in-out var(--o) infinite; }
+@keyframes presIn { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .presence i { animation: presIn 0s forwards; } }
+
+/* Inicio: una nota de Salas, tranquila, debajo de los espacios. */
+.home-note { width: 100%; display: grid; gap: 8px; text-align: left; background: var(--refugio); border: 1px solid var(--profundidad); border-radius: 18px; padding: 14px 16px; color: var(--niebla); font: inherit; }
+.home-note-k { font-size: 12px; color: var(--faint); letter-spacing: .02em; }
+.home-note-b { font-size: 15px; line-height: 1.45; color: var(--claro); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.home-note-f { font-size: 12px; color: var(--dim); }
+.home-note:hover, .home-note:focus-visible { border-color: rgba(169, 184, 255, .3); }

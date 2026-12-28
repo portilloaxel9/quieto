@@ -85,6 +85,9 @@ export function App() {
   useEffect(() => { if (screen !== "apagar") { setNow(false); setStartWith(null); } }, [screen]);
   // Atajo del ícono instalado ("Necesito bajar ahora", /?ahora): entra directo a Descansar.
   const shortcut = useRef(new URLSearchParams(location.search).has("ahora"));
+  // Los otros atajos del ícono: "Para dormir" (/?dormir) y "Soltar" (/?soltar).
+  const toSleep = useRef(new URLSearchParams(location.search).has("dormir"));
+  const toSoltar = useRef(new URLSearchParams(location.search).has("soltar"));
   // Tocar el aviso de carta (/?cartas): entra a Compañía, donde están las cartas.
   const toCartas = useRef(new URLSearchParams(location.search).has("cartas"));
   // Panel (/?panel): cómo anda quieto, solo para quien modera.
@@ -170,6 +173,16 @@ export function App() {
     history.replaceState(null, "", location.pathname);
     queueMicrotask(() => { setNow(true); go("apagar"); });
   }
+  if (toSleep.current && !gated) {
+    toSleep.current = false;
+    history.replaceState(null, "", location.pathname);
+    queueMicrotask(() => { setStartWith("dormir"); go("apagar"); });
+  }
+  if (toSoltar.current && !gated) {
+    toSoltar.current = false;
+    history.replaceState(null, "", location.pathname);
+    queueMicrotask(() => go("soltar"));
+  }
   if (toPanel.current && !gated && session.isLinked && isModerator) {
     toPanel.current = false;
     history.replaceState(null, "", location.pathname);
@@ -202,7 +215,7 @@ export function App() {
 
   return (
     <main className="app">
-      {screen === "home" && <Home go={go} onSuggest={(u) => { setStartWith(u); go("apagar"); }} lit={lit} topics={sit.topics} others={session.isLinked ? c.others.length : 0} replied={replied} />}
+      {screen === "home" && <Home go={go} notes={c.notes} onSuggest={(u) => { setStartWith(u); go("apagar"); }} lit={lit} topics={sit.topics} others={session.isLinked ? c.others.length : 0} replied={replied} />}
       {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} topics={sit.topics} now={now} startWith={startWith} />}
       {screen === "soltar" && <Soltar onBack={home} onHelp={help} onBreathe={() => { setNow(true); go("apagar"); }} topics={sit.topics} />}
       {screen === "salas" && <Salas onBack={home} onHelp={help} linked={session.isLinked} isModerator={isModerator} topics={sit.topics} leaveNote={c.leaveNote} toast={toast} onNeedAccount={() => go("cuenta")} />}

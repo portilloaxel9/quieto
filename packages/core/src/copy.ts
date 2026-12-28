@@ -154,6 +154,10 @@ export const UI = {
     late: "Para dormir",
     againLine: "Lo último que hiciste fue respirar.",
     again: "Volver a respirar",
+    /** Si pasaron unos días: una sola vez, sin contar cuántos ni preguntar por qué. */
+    welcomeBack: "Qué bueno que volviste.",
+    /** Una nota de Salas en Inicio. */
+    noteLabel: "Una nota de Salas",
   },
   ahora: { button: "Necesito bajar ahora" },
   soltar: {

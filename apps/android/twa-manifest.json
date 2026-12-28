@@ -17,13 +17,25 @@
   "maskableIconUrl": "https://quieto.ar/icon-maskable-512.png",
   "splashScreenFadeOutDuration": 600,
   "signingKey": { "path": "./quieto-upload.jks", "alias": "quieto" },
-  "appVersion": "1.0.1",
-  "appVersionCode": 2,
+  "appVersion": "1.0.2",
+  "appVersionCode": 3,
   "shortcuts": [
     {
       "name": "Necesito bajar ahora",
       "shortName": "Bajar ya",
       "url": "https://quieto.ar/?ahora",
+      "chosenIconUrl": "https://quieto.ar/icon-192.png"
+    },
+    {
+      "name": "Para dormir",
+      "shortName": "Dormir",
+      "url": "https://quieto.ar/?dormir",
+      "chosenIconUrl": "https://quieto.ar/icon-192.png"
+    },
+    {
+      "name": "Soltar lo que pesa",
+      "shortName": "Soltar",
+      "url": "https://quieto.ar/?soltar",
       "chosenIconUrl": "https://quieto.ar/icon-192.png"
     }
   ],

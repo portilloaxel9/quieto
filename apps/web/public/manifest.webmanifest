@@ -2,7 +2,10 @@
   "name": "quieto",
   "short_name": "quieto",
   "description": "Un lugar tranquilo para la ansiedad, el insomnio y la soledad: respirar, dormir, soltar lo que pesa y sentirte en compañía, sin nombres. No tenés que hacer nada.",
-  "categories": ["health", "lifestyle"],
+  "categories": [
+    "health",
+    "lifestyle"
+  ],
   "lang": "es-AR",
   "start_url": "/",
   "scope": "/",
@@ -33,6 +36,28 @@
       "name": "Necesito bajar ahora",
       "short_name": "Bajar ya",
       "url": "/?ahora",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Para dormir",
+      "short_name": "Dormir",
+      "url": "/?dormir",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Soltar lo que pesa",
+      "short_name": "Soltar",
+      "url": "/?soltar",
       "icons": [
         {
           "src": "/icon-192.png",

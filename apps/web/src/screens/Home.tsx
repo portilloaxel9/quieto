@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
-import { TAGLINE, UI, WELCOME, momentLine, OTHERS_NOW, REPLIED_NOW, type TopicId } from "@quieto/core";
+import { useEffect, useMemo, useState } from "react";
+import { TAGLINE, UI, WELCOME, momentLine, sortNotesFor, OTHERS_NOW, REPLIED_NOW, type TopicId } from "@quieto/core";
 import { Motes } from "../components/Motes";
 import { Lockup } from "../components/Logo";
 import { Icon, Soul, vtName } from "../components/ui";
 import { LAST_KEY } from "./Apagar";
 import type { Screen } from "../App";
+import type { Note } from "../lib/useCompania";
 
 /**
  * Una sola sugerencia según el momento, que nunca insiste: de noche, dormir; si lo último que hiciste
@@ -19,7 +20,30 @@ function suggestionFor(hour: number): "dormir" | "bajar" | null {
   return null;
 }
 
-export function Home({ go, onSuggest, lit, topics, others = 0, replied = false }: { go: (s: Screen) => void; onSuggest: (u: "bajar" | "dormir") => void; lit: boolean; topics: TopicId[]; others?: number; replied?: boolean }) {
+/** Última visita a Inicio (solo en el dispositivo). Si pasaron 4 días o más, se dice "Qué bueno que volviste." una vez. */
+const SEEN_KEY = "quieto.visto";
+function readReturning(): boolean {
+  try {
+    const last = Number(localStorage.getItem(SEEN_KEY) ?? "0");
+    localStorage.setItem(SEEN_KEY, String(Date.now()));
+    return last > 0 && Date.now() - last > 4 * 86400000;
+  } catch { return false; }
+}
+// Se lee una sola vez por apertura de la app: volver a Inicio desde un espacio no lo repite.
+let returningOnce: boolean | null = null;
+
+/** Lucecitas cerca del alma: una por persona real en Compañía (hasta cinco), chicas, planas y sin tocarla. */
+const PRESENCE_SPOTS = [[-118, -18, 7], [112, -44, 6], [-86, 70, 5], [124, 52, 6], [-30, -112, 5]] as const;
+
+export function Home({ go, onSuggest, lit, topics, notes = [], others = 0, replied = false }: { go: (s: Screen) => void; onSuggest: (u: "bajar" | "dormir") => void; lit: boolean; topics: TopicId[]; notes?: Note[]; others?: number; replied?: boolean }) {
+  if (returningOnce === null) returningOnce = readReturning();
+  const returning = returningOnce;
+  // Una sola nota de Salas, primero de tus temas si elegiste alguno. Cambia en cada visita, no mientras la mirás.
+  const note = useMemo(() => {
+    const pool = sortNotesFor(notes, topics).slice(0, 12);
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)]! : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notes.length > 0 ? notes[0]?.id : "", topics.join()]);
   // Tocar el alma la enciende un momento: responde, como algo vivo, sin hacer nada más.
   const [touched, setTouched] = useState(false);
   const touch = () => { setTouched(true); try { navigator.vibrate?.(12); } catch { /* sin vibración */ } window.setTimeout(() => setTouched(false), 2400); };
@@ -35,10 +59,20 @@ export function Home({ go, onSuggest, lit, topics, others = 0, replied = false }
     <section className="view home-view">
       <Motes />
       <h1 className="logo-h lockup home-logo"><Lockup height={35} animated /></h1>
-      <div className="soul-touch" onClick={touch} role="presentation"><Soul variant="home" lit={lit || touched} /></div>
+      <div className="soul-touch" onClick={touch} role="presentation">
+        <Soul variant="home" lit={lit || touched} />
+        {/* Solo personas de verdad (nunca las luces de quieto): se ven de reojo, sin pedir atención. */}
+        {others > 0 && (
+          <div className="presence" aria-hidden="true">
+            {PRESENCE_SPOTS.slice(0, Math.min(others, PRESENCE_SPOTS.length)).map(([x, y, r], i) => (
+              <i key={i} style={{ ["--x" as string]: `${x}px`, ["--y" as string]: `${y}px`, ["--r" as string]: `${r}px`, ["--d" as string]: `${9 + i * 2.3}s`, ["--o" as string]: `${-i * 3.1}s` }} />
+            ))}
+          </div>
+        )}
+      </div>
       <div className="tag-pair">
         <p className="tag">{TAGLINE}</p>
-        <p className="moment" key={hour + (suggestion ?? "")}>{suggestion === "dormir" ? S.lateLine : suggestion === "bajar" ? S.againLine : momentLine(hour)}</p>
+        <p className="moment" key={hour + (suggestion ?? "")}>{suggestion === "dormir" ? S.lateLine : suggestion === "bajar" ? S.againLine : returning ? S.welcomeBack : momentLine(hour)}</p>
       </div>
       {suggestion && (
         <div className="suggest fade-in">
@@ -57,6 +91,14 @@ export function Home({ go, onSuggest, lit, topics, others = 0, replied = false }
           </button>
         ))}
       </nav>
+      {/* Una nota de Salas: algo humano y distinto en cada visita, sin scroll infinito ni contadores. */}
+      {note && (
+        <button className="home-note fade-in" onClick={() => go("salas")}>
+          <span className="home-note-k">{S.noteLabel}</span>
+          <span className="home-note-b">{note.body}</span>
+          <span className="home-note-f">{note.author === "bajar" ? UI.compania.fromHouse : UI.compania.fromSomeone}<i aria-hidden="true"> ›</i></span>
+        </button>
+      )}
       {/* Solo personas de verdad: las luces de quieto no cuentan acá. */}
       {replied && <button className="link others-now fade-in" onClick={() => go("salas")}>{REPLIED_NOW}</button>}
       {!replied && others > 0 && <button className="link others-now fade-in" onClick={() => go("compania")}>{OTHERS_NOW}</button>}
