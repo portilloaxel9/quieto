@@ -2,10 +2,24 @@ import { useEffect, useState } from "react";
 import { TAGLINE, UI, WELCOME, momentLine, OTHERS_NOW, REPLIED_NOW, type TopicId } from "@quieto/core";
 import { Motes } from "../components/Motes";
 import { Lockup } from "../components/Logo";
-import { Icon, Soul } from "../components/ui";
+import { Icon, Soul, vtName } from "../components/ui";
+import { LAST_KEY } from "./Apagar";
 import type { Screen } from "../App";
 
-export function Home({ go, lit, topics, others = 0, replied = false }: { go: (s: Screen) => void; lit: boolean; topics: TopicId[]; others?: number; replied?: boolean }) {
+/**
+ * Una sola sugerencia según el momento, que nunca insiste: de noche, dormir; si lo último que hiciste
+ * (en los últimos 3 días) fue respirar, volver a respirar. Si no, nada.
+ */
+function suggestionFor(hour: number): "dormir" | "bajar" | null {
+  if (hour >= 22 || hour < 5) return "dormir";
+  try {
+    const v = JSON.parse(localStorage.getItem(LAST_KEY) ?? "null");
+    if (v?.u === "bajar" && typeof v.t === "number" && Date.now() - v.t < 3 * 86400000) return "bajar";
+  } catch { /* nada */ }
+  return null;
+}
+
+export function Home({ go, onSuggest, lit, topics, others = 0, replied = false }: { go: (s: Screen) => void; onSuggest: (u: "bajar" | "dormir") => void; lit: boolean; topics: TopicId[]; others?: number; replied?: boolean }) {
   // Tocar el alma la enciende un momento: responde, como algo vivo, sin hacer nada más.
   const [touched, setTouched] = useState(false);
   const touch = () => { setTouched(true); try { navigator.vibrate?.(12); } catch { /* sin vibración */ } window.setTimeout(() => setTouched(false), 2400); };
@@ -13,6 +27,8 @@ export function Home({ go, lit, topics, others = 0, replied = false }: { go: (s:
   const [hour, setHour] = useState(() => new Date().getHours());
   useEffect(() => { const t = setInterval(() => setHour(new Date().getHours()), 600000); return () => clearInterval(t); }, []);
   // Cada espacio dice qué hace por vos, no solo su nombre.
+  const suggestion = suggestionFor(hour);
+  const S = UI.sugerencia;
   const spaces = WELCOME.spaces as readonly { id: Screen & keyof typeof Icon; name: string; line: string }[];
   return (
     <>
@@ -22,13 +38,21 @@ export function Home({ go, lit, topics, others = 0, replied = false }: { go: (s:
       <div className="soul-touch" onClick={touch} role="presentation"><Soul variant="home" lit={lit || touched} /></div>
       <div className="tag-pair">
         <p className="tag">{TAGLINE}</p>
-        <p className="moment" key={hour}>{momentLine(hour)}</p>
+        <p className="moment" key={hour + (suggestion ?? "")}>{suggestion === "dormir" ? S.lateLine : suggestion === "bajar" ? S.againLine : momentLine(hour)}</p>
       </div>
+      {suggestion && (
+        <div className="suggest fade-in">
+          {/* La sugerencia toma el lugar de la línea del momento: una sola cosa, nunca dos. */}
+          <button className="ghost-btn" onClick={() => onSuggest(suggestion)}>
+            <span aria-hidden="true">{Icon.apagar}</span>{suggestion === "dormir" ? S.late : S.again}
+          </button>
+        </div>
+      )}
       <nav className="spaces">
         {spaces.map((s) => (
           <button className="sp" key={s.id} onClick={() => go(s.id)}>
             <span className="sp-ico" aria-hidden="true">{Icon[s.id]}</span>
-            <b>{s.name}</b>
+            <b style={vtName(s.name)}>{s.name}</b>
             <span className="sp-line">{s.line}</span>
           </button>
         ))}
@@ -44,7 +68,7 @@ export function Home({ go, lit, topics, others = 0, replied = false }: { go: (s:
       {(["contar", "chats", "avisos", "cuenta"] as const).map((id) => (
         <button key={id} onClick={() => go(id)}>
           <span aria-hidden="true">{Icon[id === "contar" ? "contar22" : id === "cuenta" ? "micuenta" : id]}</span>
-          <span>{UI.menu[id]}</span>
+          <span style={vtName(UI.menu[id])}>{UI.menu[id]}</span>
         </button>
       ))}
     </nav>

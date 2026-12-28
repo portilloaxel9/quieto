@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { UI, TERMS, PRIVACY, LEGAL_LINKS } from "@quieto/core";
 import { Toast, type ToastAction } from "./components/ui";
@@ -24,6 +25,19 @@ import { Plan } from "./screens/Plan";
 import { Panel } from "./screens/Panel";
 import { readPref, writePref, SHARE_KEY } from "./lib/prefs";
 import { useSituation } from "./lib/useSituation";
+
+/**
+ * Pasar de una pantalla a otra con View Transitions, donde el navegador las tiene: el nombre del espacio
+ * viaja hasta el título y lo demás se funde, lento y en un solo movimiento. Con movimiento reducido, o sin
+ * soporte, se cambia como siempre.
+ */
+function morph(update: () => void) {
+  const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+  if (!d.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return update();
+  document.documentElement.classList.add("vt-on");
+  const t = d.startViewTransition(() => flushSync(update));
+  void t.finished.finally(() => document.documentElement.classList.remove("vt-on"));
+}
 
 export type Screen = "home" | "apagar" | "soltar" | "salas" | "compania" | "cartas" | "chats" | "avisos" | "cuenta" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad" | "panel";
 
@@ -64,8 +78,10 @@ export function App() {
   c.share(sharing ? sit.topics : []);
   // Se entró con "Necesito bajar ahora": Descansar arranca solo.
   const [now, setNow] = useState(false);
+  // Inicio sugirió algo (dormir o volver a respirar): Descansar arranca solo con eso.
+  const [startWith, setStartWith] = useState<"bajar" | "dormir" | null>(null);
   const readLegal = useRef(false);
-  useEffect(() => { if (screen !== "apagar") setNow(false); }, [screen]);
+  useEffect(() => { if (screen !== "apagar") { setNow(false); setStartWith(null); } }, [screen]);
   // Atajo del ícono instalado ("Necesito bajar ahora", /?ahora): entra directo a Descansar.
   const shortcut = useRef(new URLSearchParams(location.search).has("ahora"));
   // Tocar el aviso de carta (/?cartas): entra a Compañía, donde están las cartas.
@@ -120,16 +136,16 @@ export function App() {
   const go = (s: Screen) => {
     if (s === "home") return back();
     history.pushState({ quieto: s }, "");
-    setScreen(s); window.scrollTo(0, 0);
+    morph(() => { setScreen(s); window.scrollTo(0, 0); });
   };
   const back = () => {
     if (history.state?.quieto) history.back();
-    else { setScreen("home"); window.scrollTo(0, 0); }
+    else morph(() => { setScreen("home"); window.scrollTo(0, 0); });
   };
   const home = back;
   const help = () => go("ayuda");
   useEffect(() => {
-    const pop = (e: PopStateEvent) => { setScreen((e.state?.quieto as Screen | undefined) ?? "home"); window.scrollTo(0, 0); };
+    const pop = (e: PopStateEvent) => morph(() => { setScreen((e.state?.quieto as Screen | undefined) ?? "home"); window.scrollTo(0, 0); });
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, []);
@@ -185,8 +201,8 @@ export function App() {
 
   return (
     <main className="app">
-      {screen === "home" && <Home go={go} lit={lit} topics={sit.topics} others={session.isLinked ? c.others.length : 0} replied={replied} />}
-      {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} topics={sit.topics} now={now} />}
+      {screen === "home" && <Home go={go} onSuggest={(u) => { setStartWith(u); go("apagar"); }} lit={lit} topics={sit.topics} others={session.isLinked ? c.others.length : 0} replied={replied} />}
+      {screen === "apagar" && <Apagar onBack={home} onHelp={help} lit={lit} peers={c.seeds.length} topics={sit.topics} now={now} startWith={startWith} />}
       {screen === "soltar" && <Soltar onBack={home} onHelp={help} onBreathe={() => { setNow(true); go("apagar"); }} topics={sit.topics} />}
       {screen === "salas" && <Salas onBack={home} onHelp={help} linked={session.isLinked} isModerator={isModerator} topics={sit.topics} leaveNote={c.leaveNote} toast={toast} onNeedAccount={() => go("cuenta")} />}
       {(screen === "compania" || screen === "contar" || screen === "chats" || screen === "avisos") && !session.isLinked && (

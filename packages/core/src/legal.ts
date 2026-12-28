@@ -124,7 +124,7 @@ export const PRIVACY: LegalDoc = {
       body: [
         "- Lo que escribís en Soltar. No se guarda ni se envía a ningún lado, tampoco a quieto.",
         "- Mi plan para cuando todo pesa, con los nombres y teléfonos que anotes.",
-        "- Tus preferencias de Descansar (sonido, duración, vibración, voz).",
+        "- Tus preferencias de Descansar (sonido, duración, vibración, voz), lo último que usaste ahí y lo que contestaste en \"¿Cómo te vas?\".",
         "Si borrás los datos del navegador o desinstalás la app, esto se pierde y no lo podemos recuperar.",
       ],
     },

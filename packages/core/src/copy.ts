@@ -135,6 +135,25 @@ export const UI = {
     anclarToggle: "Frases en vez de respirar", vibe: "Vibración", voice: "Voz",
     hint: "Si contar la respiración te incomoda, probá con frases.",
     sleepSub: "Podés bloquear el teléfono. El sonido sigue.", sleepHint: "Tocá la pantalla para ver los controles.",
+    /** Respirar con los ojos cerrados: la pantalla se apaga y te guían un tono que respira y, en Android, la vibración. */
+    closed: "Con los ojos cerrados",
+    closedSub: "Cerrá los ojos. Seguí el sonido.",
+    closedCueVibe: "Seguí el sonido y la vibración. Cuando termine, te aviso.",
+    closedCue: "Seguí el sonido. Cuando termine, te aviso.",
+    /** Al terminar Bajar la ansiedad: un toque opcional que queda solo en este dispositivo. */
+    howLeave: "¿Cómo te vas?", leaveLighter: "Más liviano", leaveSame: "Igual",
+    leavePrivacy: "Queda solo en este teléfono.",
+    leaveThanksLighter: "Qué bueno.", leaveThanksSame: "Está bien. No siempre baja de una.",
+    /** Observaciones, sin premio: solo lo que pasó, y solo con varias respuestas. */
+    noticeLighter: "Las últimas veces, después de respirar, te fuiste un poco más liviano.",
+    noticeSame: "Si respirar no te está ayudando, probá con frases (en Ajustar) o con Soltar.",
+  },
+  /** Inicio según el momento: una sola sugerencia, tranquila, que nunca insiste. */
+  sugerencia: {
+    lateLine: "Es tarde. Si querés, te acompaño a dormir.",
+    late: "Para dormir",
+    againLine: "Lo último que hiciste fue respirar.",
+    again: "Volver a respirar",
   },
   ahora: { button: "Necesito bajar ahora" },
   soltar: {

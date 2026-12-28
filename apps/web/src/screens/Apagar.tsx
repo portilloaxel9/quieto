@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { UI, ANCHORS, ANCHOR_INTERVAL_MS, SLEEP_LINES, SLEEP_INTERVAL_MS, anchorsFor, type TopicId, BREATH_CUE, SESSION_END, breathAt, breathingWithLabel, syncDelaySeconds } from "@quieto/core";
 import { Header, Icon, Soul } from "../components/ui";
 import { Ambience, type Sound } from "../lib/audio";
-import { canSpeak, canVibrate, hush, speak, startBreathVibration } from "../lib/guide";
+import { canSpeak, canVibrate, hush, softEndBuzz, speak, startBreathTone, startBreathVibration } from "../lib/guide";
 
 const SOUNDS: { id: Sound; label: string }[] = [
   { id: "lluvia", label: "Lluvia" },
@@ -36,14 +36,37 @@ function remember(v: Remembered) {
   try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* sin guardado: no pasa nada */ }
 }
 
+/** Lo último que usaste en Descansar y cuándo: Inicio lo ofrece a un toque ("Volver a respirar"). Solo en el dispositivo. */
+export const LAST_KEY = "quieto.ultimo";
+
+/** "¿Cómo te vas?": solo en el dispositivo, las últimas 30 respuestas, sin horas ni nada más. */
+const LEAVE_KEY = "quieto.comoTeVas";
+type Leave = "lighter" | "same";
+function leaves(): Leave[] {
+  try { const v = JSON.parse(localStorage.getItem(LEAVE_KEY) ?? "[]"); return Array.isArray(v) ? v.filter((x) => x === "lighter" || x === "same") : []; } catch { return []; }
+}
+/** Una observación sin premio, solo si hay al menos tres respuestas y lo reciente es claro. */
+function noticeFor(list: Leave[]): "lighter" | "same" | null {
+  const recent = list.slice(-5);
+  if (recent.length < 3) return null;
+  const light = recent.filter((x) => x === "lighter").length;
+  if (light >= 3) return "lighter";
+  if (recent.length - light >= 3) return "same";
+  return null;
+}
+
 /**
  * Descansar tiene dos usos claros, con principio y fin:
  * - Bajar la ansiedad: 3 minutos respirando con la luz (o con frases para anclarte, si lo elegís). Termina solo.
  * - Para dormir: sonido suave y pocas frases lentas; la pantalla se apaga y el sonido se va solo.
  * Los ajustes (sonido, volumen, duración para dormir, vibración, voz) quedan en segundo plano.
+ * Con los ojos cerrados: Bajar la ansiedad con la pantalla apagada desde el principio, un tono que respira y,
+ * en Android, la vibración. Al terminar, un aviso suave.
  * `now`: se entró con "Necesito bajar ahora": arranca solo bajar la ansiedad, con lo último elegido.
+ * `startWith`: Inicio sugirió algo (dormir, volver a respirar) y arranca solo.
  */
-export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }: { onBack: () => void; onHelp: () => void; lit: boolean; peers: number; topics?: TopicId[]; now?: boolean }) {
+export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false, startWith = null }: { onBack: () => void; onHelp: () => void; lit: boolean; peers: number; topics?: TopicId[]; now?: boolean; startWith?: Use | null }) {
+  const A = UI.apagar;
   const ambience = useRef(new Ambience()).current;
   const last = useRef(remembered()).current;
   const [use, setUse] = useState<Use>("bajar");
@@ -59,6 +82,9 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
   const [cue, setCue] = useState("");
   const [quiet, setQuiet] = useState(false);
   const [adjust, setAdjust] = useState(false);
+  const [closed, setClosed] = useState(false);
+  const [left, setLeft] = useState<Leave | null>(null);
+  const [notice, setNotice] = useState<"lighter" | "same" | null>(null);
   // El reloj de respiración se fija una vez: el alma ya respira en fase cuando empieza a hacerlo.
   const [delay] = useState(() => `${syncDelaySeconds()}s`);
   const running = sound !== null;
@@ -66,6 +92,7 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
   // Texto de la respiración o del anclaje
   useEffect(() => {
     if (!running) return;
+    if (mode === "respirar" && closed) { setCue(canVibrate ? A.closedCueVibe : A.closedCue); return; }
     if (mode === "respirar") {
       const t = setInterval(() => setCue(BREATH_CUE[breathAt().phase]), 250);
       return () => clearInterval(t);
@@ -83,7 +110,8 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
     setCue(anchors[0]!);
     const t = setInterval(() => { i++; setCue(anchors[i % anchors.length]!); }, ANCHOR_INTERVAL_MS);
     return () => clearInterval(t);
-  }, [running, mode, topics]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, mode, topics, closed]);
 
   // Duración y apagado gradual: bajar la ansiedad termina a los 3 minutos; dormir, a lo que elegiste.
   const length = use === "bajar" ? BAJAR_MIN : minutes;
@@ -96,20 +124,22 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
       setQuiet(false);
       setCue(SESSION_END);
       setEnded(true);
+      if (closed) softEndBuzz();
     }, length * 60000);
     return () => clearTimeout(t);
-  }, [running, length, ambience, use]);
+  }, [running, length, ambience, use, closed]);
 
   // La interfaz desaparece si no la tocás
   useEffect(() => {
     if (!running || mode === "anclar") return;
-    const after = mode === "dormir" ? 12000 : 9000;
+    // Con los ojos cerrados, la pantalla se apaga enseguida.
+    const after = closed ? 1500 : mode === "dormir" ? 12000 : 9000;
     let t = setTimeout(() => setQuiet(true), after);
     const wake = () => { setQuiet(false); clearTimeout(t); t = setTimeout(() => setQuiet(true), after); };
     window.addEventListener("pointerdown", wake);
     window.addEventListener("keydown", wake);
     return () => { clearTimeout(t); window.removeEventListener("pointerdown", wake); window.removeEventListener("keydown", wake); };
-  }, [running, mode]);
+  }, [running, mode, closed]);
 
   useEffect(() => () => { ambience.keepPlaying(false); ambience.stop(); hush(); }, [ambience]);
 
@@ -121,9 +151,16 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
 
   // Vibración que marca la respiración (si el dispositivo la tiene y la elegiste).
   useEffect(() => {
-    if (!running || mode !== "respirar" || !vibe) return;
+    if (!running || mode !== "respirar" || !(vibe || closed)) return;
     return startBreathVibration();
-  }, [running, mode, vibe]);
+  }, [running, mode, vibe, closed]);
+
+  // Con los ojos cerrados, un tono grave que sube al inhalar y baja al exhalar.
+  useEffect(() => {
+    if (!running || !closed) return;
+    return startBreathTone(volume);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, closed]);
 
   // Voz suave para cada frase de Anclar.
   useEffect(() => {
@@ -137,7 +174,15 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
   const save = (v: Partial<Remembered>) => remember({ sound: chosen, minutes, vibe, voice, anclar, ...v });
   /** Cambia el sonido (y si no estaba sonando, arranca). */
   const pick = (s: Sound) => { ambience.play(s); setSound(s); setChosen(s); setEnded(false); save({ sound: s }); };
-  const begin = (u: Use) => { setUse(u); setAdjust(false); setCue(""); pick(chosen); };
+  const begin = (u: Use, eyesClosed = false) => {
+    setUse(u); setClosed(u === "bajar" && eyesClosed); setAdjust(false); setCue(""); setLeft(null); setNotice(null); pick(chosen);
+    try { localStorage.setItem(LAST_KEY, JSON.stringify({ u, t: Date.now() })); } catch { /* nada */ }
+  };
+  const answer = (v: Leave) => {
+    const list = [...leaves(), v].slice(-30);
+    try { localStorage.setItem(LEAVE_KEY, JSON.stringify(list)); } catch { /* nada */ }
+    setLeft(v); setNotice(noticeFor(list));
+  };
   const toggleAnclar = () => { const v = !anclar; setAnclar(v); save({ anclar: v }); };
   const pickMinutes = (m: number) => { setMinutes(m); save({ minutes: m }); };
   const toggleVibe = () => { const v = !vibe; setVibe(v); save({ vibe: v }); if (v) try { navigator.vibrate(60); } catch { /* nada */ } };
@@ -146,16 +191,15 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
   // "Necesito bajar ahora": arranca solo, sin pedir nada.
   const started = useRef(false);
   useEffect(() => {
-    if (!now || started.current) return;
+    if (!(now || startWith) || started.current) return;
     started.current = true;
-    begin("bajar");
+    begin(startWith ?? "bajar");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [now]);
+  }, [now, startWith]);
 
-  const A = UI.apagar;
-  const subtitle = now ? A.nowSub : running && use === "dormir" ? A.sleepSub : A.sub;
+  const subtitle = closed && running ? A.closedSub : now ? A.nowSub : running && use === "dormir" ? A.sleepSub : A.sub;
   return (
-    <section className={"view apagar" + (quiet ? " quiet" : "") + (use === "dormir" && running ? " night" : "")}>
+    <section className={"view apagar" + (quiet ? " quiet" : "") + ((use === "dormir" || closed) && running ? " night" : "") + (closed && running ? " closed" : "")}>
       <Header title={A.title} subtitle={subtitle} onBack={onBack} onHelp={onHelp} />
       <Soul breathing={running && mode !== "anclar"} dim={mode === "anclar"} lit={lit} delay={delay} />
       {/* La frase ocupa el lugar de las dos opciones: al arrancar, nada salta. */}
@@ -172,12 +216,31 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false }:
                 <button className="uso" onClick={() => begin("dormir")}>
                   <b>{A.dormir}</b><span>{A.dormirLine}</span>
                 </button>
+                <button className="link closed-link" onClick={() => begin("bajar", true)}>{Icon.ojos}{A.closed}</button>
               </div>
             )}
       </div>
+      {/* ¿Cómo te vas? Un toque opcional, solo después de Bajar la ansiedad. Queda solo en el dispositivo. */}
+      {ended && !running && use === "bajar" && (
+        left === null ? (
+          <div className="como-te-vas fade-in" role="group" aria-labelledby="leave-t">
+            <p className="small" id="leave-t">{A.howLeave}</p>
+            <div className="ctv-btns">
+              <button className="ghost-btn" onClick={() => answer("lighter")}>{A.leaveLighter}</button>
+              <button className="ghost-btn" onClick={() => answer("same")}>{A.leaveSame}</button>
+            </div>
+            <p className="small faint">{A.leavePrivacy}</p>
+          </div>
+        ) : (
+          <div className="como-te-vas fade-in" role="status">
+            <p className="small">{left === "lighter" ? A.leaveThanksLighter : A.leaveThanksSame}</p>
+            {notice && <p className="small notice">{notice === "lighter" ? A.noticeLighter : A.noticeSame}</p>}
+          </div>
+        )
+      )}
       {ended && !running && (
         <div className="quiet-row fade-in">
-          <button className="link" onClick={() => begin(use)}>{use === "bajar" ? A.again : A.againSleep}</button>
+          <button className="link" onClick={() => begin(use, closed)}>{use === "bajar" ? A.again : A.againSleep}</button>
           <button className="link" onClick={() => { setEnded(false); setCue(""); }}>{A.other}</button>
         </div>
       )}

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { startSoul, type SoulState } from "../lib/soulLight";
 import { HELP_LINK, UI } from "@quieto/core";
@@ -29,6 +30,15 @@ export function MiniSoul({ lit, me }: { lit?: boolean; me?: boolean }) {
   return <canvas className="mini" ref={canvas} aria-hidden="true" />;
 }
 
+/**
+ * Nombre para la transición entre pantallas: el nombre del espacio en Inicio (o en el menú de abajo)
+ * y el título de su pantalla comparten nombre, así el navegador los lleva de un lugar al otro.
+ */
+export function vtName(label: string): CSSProperties {
+  const slug = label.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return { viewTransitionName: `t-${slug}` } as CSSProperties;
+}
+
 export function Header({ title, subtitle, onBack, onHelp }: {
   title: string; subtitle: string; onBack: () => void;
   /** Ayuda a un toque desde cualquier espacio, sin tener que volver a Inicio. */
@@ -42,7 +52,7 @@ export function Header({ title, subtitle, onBack, onHelp }: {
       <button className="back" onClick={onBack} aria-label="Volver">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg>
       </button>
-      <div><h1 ref={h1} tabIndex={-1}>{title}</h1><p>{subtitle}</p></div>
+      <div><h1 ref={h1} tabIndex={-1} style={vtName(title)}>{title}</h1><p>{subtitle}</p></div>
       {onHelp ? <button className="back help-top" onClick={onHelp} aria-label={HELP_LINK}>{UI.ayuda.title}</button> : <span />}
     </header>
   );
@@ -96,6 +106,8 @@ export const Icon: Record<string, ReactNode> = {
   silencio: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M4 9h3l5-4v14l-5-4H4ZM16 9l5 6M21 9l-5 6" /></svg>,
   enviar: <svg width="18" height="18" viewBox="0 0 24 24" {...s} stroke="#a9b8ff"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4Z" /></svg>,
   contar22: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>,
+  /** Con los ojos cerrados: un párpado cerrado, con pestañas cortas. */
+  ojos: <svg width="20" height="20" viewBox="0 0 24 24" {...s}><path d="M3.5 10.5c2.3 3 5.1 4.5 8.5 4.5s6.2-1.5 8.5-4.5M7 14l-1.2 2.2M12 15.2v2.4M17 14l1.2 2.2" /></svg>,
   /** Chats: una sola burbuja, redonda, con su colita. */
   chats: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M12 4.5c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1.1 0-2.2-.2-3.2-.5L4.5 19.5l1.3-3.6C4.4 14.7 3.5 13.2 3.5 11.5c0-3.9 3.8-7 8.5-7Z" /></svg>,
   /** Avisos: una luz que llega desde arriba, como la luciérnaga que trae algo. */
