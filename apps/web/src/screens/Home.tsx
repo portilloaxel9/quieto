@@ -5,7 +5,7 @@ import { Lockup } from "../components/Logo";
 import { Icon, Soul } from "../components/ui";
 import type { Screen } from "../App";
 
-export function Home({ go, lit, topics, onNow, others = 0, replied = false }: { go: (s: Screen) => void; lit: boolean; topics: TopicId[]; onNow: () => void; others?: number; replied?: boolean }) {
+export function Home({ go, lit, topics, others = 0, replied = false }: { go: (s: Screen) => void; lit: boolean; topics: TopicId[]; others?: number; replied?: boolean }) {
   // Tocar el alma la enciende un momento: responde, como algo vivo, sin hacer nada más.
   const [touched, setTouched] = useState(false);
   const touch = () => { setTouched(true); try { navigator.vibrate?.(12); } catch { /* sin vibración */ } window.setTimeout(() => setTouched(false), 2400); };
@@ -28,7 +28,6 @@ export function Home({ go, lit, topics, onNow, others = 0, replied = false }: { 
         <p className="moment" key={hour}>{momentLine(hour)}</p>
       </div>
       {/* Para el peor momento: un toque y ya está respirando, sin menús. */}
-      <button className="main now-btn" onClick={onNow}>{Icon.ahora}{UI.ahora.button}</button>
       <nav className="spaces">
         {spaces.map((s) => (
           <button className="sp" key={s.id} onClick={() => go(s.id)}>

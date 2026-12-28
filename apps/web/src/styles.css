@@ -557,3 +557,32 @@ button:active:not(:disabled) { transform: scale(.97); }
 /* Salas: escribir es una acción tranquila, neutra, que abre la caja. */
 .write-note { width: 100%; min-height: 48px; border-radius: 16px; border: 1px dashed var(--profundidad); background: transparent; color: var(--niebla); font: inherit; cursor: pointer; }
 .write-note:hover, .write-note:focus-visible { border-color: rgba(169, 184, 255, .4); }
+
+/* Personalizar: tres partes con su título, alineadas a la izquierda, y filas tranquilas en una tarjeta (como los ajustes de un teléfono). */
+.contar { align-items: stretch; gap: 28px; padding-bottom: 32px; }
+.contar .sec { display: grid; gap: 12px; }
+.contar .sec-t { margin: 0; font-size: 13px; font-weight: 400; letter-spacing: .06em; color: var(--dim); text-align: left; }
+.contar .sec-lead { margin: -4px 0 2px; text-align: left; }
+.contar .topics { justify-content: flex-start; }
+.contar .save-topics { align-self: start; justify-self: start; }
+.contar .sec > .small { margin: 0; text-align: left; }
+.rows { display: grid; border: 1px solid var(--profundidad); border-radius: 18px; background: var(--refugio); overflow: hidden; }
+.row { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 12px 16px; cursor: pointer; color: var(--niebla); }
+.row + .row { border-top: 1px solid var(--profundidad); }
+.row:focus-visible { outline: 2px solid var(--luz); outline-offset: -2px; }
+.row:hover { background: rgba(169, 184, 255, .04); }
+.row.static { cursor: default; }
+.row.static:hover { background: none; }
+.row > span:not(.row-soul) { flex: 1; display: grid; gap: 2px; }
+.row b { font-weight: 400; font-size: 15px; color: var(--claro); line-height: 1.4; }
+.row small { font-size: 13px; color: var(--dim); line-height: 1.4; }
+.row .arrow { font-style: normal; color: var(--dim); font-size: 18px; }
+.row-soul { position: relative; width: 52px; height: 52px; flex: none; }
+.row-soul .mini { position: absolute; width: 100px; height: 100px; left: -24px; top: -24px; }
+.with-g-row { display: flex !important; align-items: center; gap: 10px; }
+.switch { flex: none; width: 40px; height: 24px; border-radius: 12px; border: 1px solid var(--profundidad); position: relative; transition: border-color .4s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--dim); transition: translate .4s cubic-bezier(.22, 1, .36, 1), background .4s; }
+.switch.on { border-color: var(--luz); }
+.switch.on::after { translate: 16px 0; background: var(--luz); }
+.harm-row b { color: var(--niebla); }
+.confirm-delete .quiet-row { justify-content: flex-start; padding-top: 6px; }

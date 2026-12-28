@@ -4,9 +4,11 @@ import { GoogleG, Header, MiniSoul } from "../components/ui";
 import type { Session } from "../lib/session";
 
 /**
- * Personalizar: lo que te está pasando y tu luz (la cuenta), en un solo lugar.
- * "¿Qué te está pasando?" es opcional, de una lista cerrada (nunca texto libre), como mucho tres.
- * "Pienso en hacerme daño" no se guarda: lleva directo a Ayuda.
+ * Personalizar, en tres partes que se leen de arriba abajo, cada una con su título:
+ * 1. ¿Qué te está pasando? — opcional, de una lista cerrada (nunca texto libre), como mucho tres, con Guardar ahí mismo.
+ *    "Pienso en hacerme daño" no es un tema: va aparte y lleva directo a Ayuda, sin guardarse.
+ * 2. Tu cuenta — con qué entraste, Cerrar sesión y Borrar mi cuenta.
+ * 3. Sobre quieto — compartir, Términos, Privacidad, código abierto (y el Panel, para quien modera).
  */
 export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, setSharing, session, onLegal, onPanel }: {
   onBack: () => void; onHelp: () => void;
@@ -18,6 +20,16 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
   /** Solo para quien modera: el panel con los números de quieto. */
   onPanel?: () => void;
 }) {
+  const C = UI.contar;
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [picked, setPicked] = useState<TopicId[]>(topics);
+  const [status, setStatus] = useState("");
+  const full = picked.length >= MAX_TOPICS;
+  const changed = picked.join() !== topics.join();
+
   const share = async () => {
     const url = location.origin;
     try {
@@ -26,105 +38,109 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
       setMsg(SHARE.copied);
     } catch { /* si cancela, no pasa nada */ }
   };
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const google = async () => {
     setBusy(true);
     const r = await session.linkProvider("google");
     if (r.message) setMsg(r.message);
     setBusy(false);
   };
-  const [picked, setPicked] = useState<TopicId[]>(topics);
-  const [status, setStatus] = useState("");
-  const full = picked.length >= MAX_TOPICS;
-  const changed = picked.join() !== topics.join();
-
   const toggle = (id: TopicId) => {
     setStatus("");
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < MAX_TOPICS ? [...p, id] : p));
   };
+  const remove = async () => {
+    setDeleting(true);
+    const m = await session.deleteAccount();
+    if (m) { setMsg(m); setDeleting(false); setConfirmDelete(false); }
+  };
 
   return (
     <section className="view contar">
-      <Header title={UI.contar.screen} subtitle={UI.contar.screenSub} onBack={onBack} onHelp={onHelp} />
-      {/* Tu luz arriba: la cuenta, los Términos y el código. Abajo de todo queda Guardar, y nada más. */}
-      <h2 className="part">{UI.cuenta.title}</h2>
-      <div className="two one" aria-hidden="true"><span><MiniSoul me /></span></div>
-      {session.isLinked ? (
-        <p className="soft">{UI.cuenta.linked}</p>
-      ) : (
-        <>
-          <p className="soft">{UI.cuenta.unlinked}</p>
-          <button className="with-g" onClick={google} disabled={busy}>{GoogleG}{WELCOME.google}</button>
-          <p className="small">{msg || UI.cuenta.privacy}</p>
-        </>
-      )}
-      <p className="small legal-links">
-        <button className="inline-link" onClick={() => onLegal("terminos")}>{LEGAL_LINKS.terms}</button>
-        {" · "}
-        <button className="inline-link" onClick={() => onLegal("privacidad")}>{LEGAL_LINKS.privacy}</button>
-        {" · "}
-        <a className="inline-link" href={SOURCE.url} target="_blank" rel="noopener noreferrer">{SOURCE.short}</a>
-        {onPanel && <>{" · "}<button className="inline-link" onClick={onPanel}>{UI.panel.open}</button></>}
-      </p>
-      {/* Tu cuenta es tuya: salir en este dispositivo o borrarla con todo lo suyo, sin pedirle nada a nadie. */}
-      {session.isLinked && !confirmDelete && (
-        <p className="small legal-links account-actions">
-          <button className="inline-link" onClick={() => void session.signOut()}>{UI.cuenta.signOut}</button>{" · "}
-          <button className="inline-link" onClick={() => setConfirmDelete(true)}>{UI.cuenta.delete}</button>
-        </p>
-      )}
-      {msg && session.isLinked && <p className="small" role="status">{msg}</p>}
-      {confirmDelete && (
-        <div className="confirm-delete" role="alertdialog" aria-labelledby="borrar-t" aria-describedby="borrar-d">
-          <p id="borrar-t" className="soft">{UI.cuenta.deleteTitle}</p>
-          <p id="borrar-d" className="small">{UI.cuenta.deleteBody}</p>
-          <div className="quiet-row">
-            <button className="link" disabled={deleting} onClick={async () => { setDeleting(true); const m = await session.deleteAccount(); if (m) { setMsg(m); setDeleting(false); setConfirmDelete(false); } }}>
-              {deleting ? UI.cuenta.deleting : UI.cuenta.deleteYes}
-            </button>
-            <button className="link" disabled={deleting} onClick={() => setConfirmDelete(false)}>{UI.cuenta.deleteNo}</button>
-          </div>
-        </div>
-      )}
-      {/* Para que llegue a alguien a quien le haga falta: solo el link y una frase, nada tuyo. */}
-      <button className="link quiet-link share-btn" onClick={share}>{SHARE.button}</button>
+      <Header title={C.screen} subtitle={C.screenSub} onBack={onBack} onHelp={onHelp} />
 
-      <div className="part-sep" aria-hidden="true" />
-      <h2 className="part">{UI.contar.title}</h2>
-      <p className="soft">{UI.contar.sub} {UI.contar.lead}</p>
-      <div className="topics" role="group" aria-label={UI.contar.title}>
-        {TOPICS.map((t) => {
-          const on = picked.includes(t.id);
-          return (
-            <button key={t.id} className="topic" aria-pressed={on} disabled={!on && full} onClick={() => toggle(t.id)}>
-              {t.label}
-            </button>
-          );
-        })}
-      </div>
-      <button className="topic harm" onClick={onHelp}>{UI.contar.harm}</button>
-      <p className="small">{UI.contar.harmNote}</p>
-      {topics.length > 0 && (
-        <div className="share">
-          <button className="topic" aria-pressed={sharing} onClick={() => setSharing(!sharing)}>{UI.contar.share}</button>
-          <p className="small">{UI.contar.shareNote}</p>
+      {/* 1. Lo que te está pasando, con Guardar ahí mismo. */}
+      <div className="sec">
+        <h2 className="sec-t">{C.title}</h2>
+        <p className="small sec-lead">{C.sub} {C.lead}</p>
+        <div className="topics" role="group" aria-label={C.title}>
+          {TOPICS.map((t) => {
+            const on = picked.includes(t.id);
+            return (
+              <button key={t.id} className="topic" aria-pressed={on} disabled={!on && full} onClick={() => toggle(t.id)}>
+                {t.label}
+              </button>
+            );
+          })}
         </div>
-      )}
-      <p className="small">{where === "account" ? UI.contar.privacy : UI.contar.privacyLocal}</p>
-      {topics.length > 0 && (
-        <button className="link quiet-link clear-topics" onClick={async () => { await clear(); setPicked([]); setStatus(UI.contar.cleared); }}>
-          {UI.contar.clear}
+        <button className="main save-topics" disabled={!changed}
+          onClick={async () => { await save(picked); setStatus(picked.length ? C.saved : C.cleared); }}>
+          {C.save}
         </button>
-      )}
-      <button className="main" disabled={!changed}
-        onClick={async () => { await save(picked); setStatus(picked.length ? UI.contar.saved : UI.contar.cleared); }}>
-        {UI.contar.save}
-      </button>
-      {/* Solo el aviso de que se guardó, y solo un momento después de tocar Guardar. */}
-      <p className="after fade-in" key={status} role="status">{status}</p>
+        <p className="small fade-in" key={status} role="status">{status || (where === "account" ? C.privacy : C.privacyLocal)}</p>
+        {topics.length > 0 && (
+          <div className="rows">
+            <button className="row" aria-pressed={sharing} onClick={() => setSharing(!sharing)}>
+              <span><b>{C.share}</b><small>{C.shareNote}</small></span>
+              <i className={"switch" + (sharing ? " on" : "")} aria-hidden="true" />
+            </button>
+            <button className="row" onClick={async () => { await clear(); setPicked([]); setStatus(C.cleared); }}>
+              <span><b>{C.clear}</b></span>
+            </button>
+          </div>
+        )}
+        {/* No es un tema: es pedir ayuda ya, y no se guarda. */}
+        <div className="rows">
+          <button className="row harm-row" onClick={onHelp}>
+            <span><b>{C.harm}</b><small>{C.harmNote}</small></span>
+            <i className="arrow" aria-hidden="true">›</i>
+          </button>
+        </div>
+      </div>
+
+      {/* 2. Tu cuenta: con qué entraste, salir o borrarla con todo lo suyo. */}
+      <div className="sec">
+        <h2 className="sec-t">{UI.cuenta.title}</h2>
+        <div className="rows">
+          <div className="row static">
+            <span className="row-soul" aria-hidden="true"><MiniSoul me /></span>
+            <span><b>{session.isLinked ? UI.cuenta.linked : UI.cuenta.unlinked}</b>{!session.isLinked && <small>{UI.cuenta.privacy}</small>}</span>
+          </div>
+          {!session.isLinked && (
+            <button className="row" onClick={google} disabled={busy}><span className="with-g-row">{GoogleG}<b>{WELCOME.google}</b></span></button>
+          )}
+          {session.isLinked && !confirmDelete && (
+            <>
+              <button className="row" onClick={() => void session.signOut()}><span><b>{UI.cuenta.signOut}</b></span></button>
+              <button className="row" onClick={() => setConfirmDelete(true)}><span><b>{UI.cuenta.delete}</b></span></button>
+            </>
+          )}
+          {confirmDelete && (
+            <div className="row static confirm-delete" role="alertdialog" aria-labelledby="borrar-t" aria-describedby="borrar-d">
+              <span>
+                <b id="borrar-t">{UI.cuenta.deleteTitle}</b>
+                <small id="borrar-d">{UI.cuenta.deleteBody}</small>
+                <span className="quiet-row">
+                  <button className="link" disabled={deleting} onClick={() => void remove()}>{deleting ? UI.cuenta.deleting : UI.cuenta.deleteYes}</button>
+                  <button className="link" disabled={deleting} onClick={() => setConfirmDelete(false)}>{UI.cuenta.deleteNo}</button>
+                </span>
+              </span>
+            </div>
+          )}
+        </div>
+        {msg && <p className="small" role="status">{msg}</p>}
+      </div>
+
+      {/* 3. Sobre quieto. */}
+      <div className="sec">
+        <h2 className="sec-t">{C.about}</h2>
+        <div className="rows">
+          <button className="row" onClick={share}><span><b>{SHARE.button}</b></span><i className="arrow" aria-hidden="true">›</i></button>
+          <button className="row" onClick={() => onLegal("terminos")}><span><b>{LEGAL_LINKS.terms}</b></span><i className="arrow" aria-hidden="true">›</i></button>
+          <button className="row" onClick={() => onLegal("privacidad")}><span><b>{LEGAL_LINKS.privacy}</b></span><i className="arrow" aria-hidden="true">›</i></button>
+          <a className="row" href={SOURCE.url} target="_blank" rel="noopener noreferrer"><span><b>{SOURCE.short}</b></span><i className="arrow" aria-hidden="true">↗</i></a>
+          {onPanel && <button className="row" onClick={onPanel}><span><b>{UI.panel.open}</b></span><i className="arrow" aria-hidden="true">›</i></button>}
+        </div>
+      </div>
     </section>
   );
 }
