@@ -76,3 +76,31 @@
   .more a { display: block; padding: 14px 18px; border: 1px solid var(--profundidad); border-radius: 16px; background: var(--refugio); text-decoration: none; color: var(--niebla); }
   .more a:hover { border-color: rgba(169,184,255,.4); }
   .more small { display: block; color: var(--dim); font-size: 14px; }
+
+/* Landing: un solo ritmo entre secciones (mismo aire arriba y abajo, una línea fina entre cada una). */
+.landing main > section { padding: 72px 0; }
+.landing main > section + section { border-top: 1px solid var(--profundidad); }
+.landing .hero { padding: 40px 0 72px; }
+.landing .final { padding: 88px 0 72px; }
+.landing .spaces { gap: 64px; margin-top: 36px; }
+.landing .grid, .landing .chips { margin-top: 24px; }
+@media (max-width: 820px) {
+  .landing main > section { padding: 52px 0; }
+  .landing .hero { padding: 16px 0 52px; }
+  .landing .final { padding: 64px 0 52px; }
+  .landing .spaces { gap: 52px; }
+}
+
+/* Capturas vivas: la app real, en bucle lento. Debajo queda la imagen fija (con su texto alternativo);
+   con movimiento reducido solo se ve la imagen. */
+.phone { position: relative; }
+.phone video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; background: var(--noche); }
+@media (prefers-reduced-motion: reduce) { .phone video { display: none; } }
+
+/* Al bajar, cada parte entra despacio (sube 14 px y aparece). Solo donde el navegador lo hace sin scripts. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing main > section:not(.hero) > *, .landing .space { animation: llega linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  }
+}
+@keyframes llega { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }

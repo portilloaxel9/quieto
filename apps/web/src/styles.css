@@ -477,9 +477,9 @@ button:active:not(:disabled) { transform: scale(.97); }
    para entrar. Todo entra desfasado (--i), sube apenas y frena largo; nada rebota ni se desenfoca. */
 .wv { position: relative; flex: 1; min-height: calc(100dvh - 48px); display: grid; grid-template-rows: 1fr auto; justify-items: center; transition: opacity .9s ease; }
 .wv.leaving { opacity: 0; }
-.wv-mark { position: absolute; left: 50%; top: 36%; width: min(73vw, 308px, 42dvh); aspect-ratio: 1; translate: -50% -50%;
+.wv-mark { position: absolute; left: 50%; top: 36%; width: min(84vw, 352px, 48dvh); aspect-ratio: 1; translate: -50% -50%;
   transition: top 1.6s cubic-bezier(.22, 1, .36, 1), width 1.6s cubic-bezier(.22, 1, .36, 1); z-index: 1; }
-.wv.final .wv-mark { top: 11%; width: min(31vw, 118px, 17dvh); }
+.wv.final .wv-mark { top: 11%; width: min(35vw, 135px, 19dvh); }
 .wv-canvas { width: 100%; height: 100%; display: block; }
 .wv-intro { position: absolute; left: 0; right: 0; top: calc(36% + min(26vw, 110px, 15dvh) + 26px); display: grid; justify-items: center; gap: 14px; transition: opacity .8s ease; }
 .wv.final .wv-intro { opacity: 0; pointer-events: none; }
@@ -505,3 +505,29 @@ button:active:not(:disabled) { transform: scale(.97); }
 .wv.final .st { opacity: 1; translate: 0 0; transition: opacity 1s ease calc(.9s + var(--i, 0) * .09s), translate 1.2s cubic-bezier(.22, 1, .36, 1) calc(.9s + var(--i, 0) * .09s); }
 .wv-foot { display: grid; gap: 4px; justify-items: center; padding-bottom: 8px; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .wv.final .st, .wv-line.on { opacity: 1; translate: none; } }
+
+/* ---- Panel (solo quien modera): números planos, sin brillo ni color de alarma. Lo que pide atención lleva el borde de Luz. ---- */
+.panel { align-items: stretch; gap: 14px; padding-bottom: 32px; }
+.panel h2 { margin: 22px 0 0; font-size: 15px; font-weight: 400; color: var(--claro); letter-spacing: .02em; }
+.panel h3 { margin: 8px 0 0; font-size: 13px; font-weight: 400; color: var(--dim); }
+.panel-msg { text-align: center; margin-top: 18vh; }
+.panel-bar { display: flex; justify-content: space-between; align-items: center; }
+.panel-bar p { margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.stat { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--profundidad); border-radius: 16px; background: var(--refugio); }
+.stat b { font-size: 26px; font-weight: 300; color: var(--claro); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--dim); line-height: 1.35; }
+.stat.alert { border-color: var(--luz); }
+.days { margin: 0; display: grid; gap: 10px; }
+.days-bars { height: 120px; display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; align-items: end; padding: 12px; border: 1px solid var(--profundidad); border-radius: 16px; background: var(--refugio); }
+.day { height: 100%; display: flex; flex-direction: column-reverse; gap: 2px; }
+.day i { display: block; border-radius: 2px; min-height: 0; }
+.day i.google, .days figcaption i.google { background: var(--luz); }
+.day i.anon, .days figcaption i.anon { background: #3A4258; }
+.days figcaption { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--dim); }
+.days figcaption i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.salas-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--profundidad); border-radius: 16px; background: var(--refugio); }
+.salas-list li { display: flex; justify-content: space-between; padding: 10px 16px; font-size: 14px; }
+.salas-list li + li { border-top: 1px solid var(--profundidad); }
+.salas-list b { font-weight: 400; color: var(--claro); font-variant-numeric: tabular-nums; }
+.panel-foot { margin-top: 18px; text-align: center; }

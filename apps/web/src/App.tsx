@@ -18,10 +18,11 @@ import { Contar } from "./screens/Contar";
 import { ConCuenta } from "./screens/ConCuenta";
 import { Legal } from "./screens/Legal";
 import { Plan } from "./screens/Plan";
+import { Panel } from "./screens/Panel";
 import { readPref, writePref, SHARE_KEY } from "./lib/prefs";
 import { useSituation } from "./lib/useSituation";
 
-export type Screen = "home" | "apagar" | "soltar" | "salas" | "compania" | "cartas" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad";
+export type Screen = "home" | "apagar" | "soltar" | "salas" | "compania" | "cartas" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad" | "panel";
 
 /**
  * Solo en desarrollo (?almas=6) o en una demo armada con VITE_DEMO=1: simula almas
@@ -67,6 +68,8 @@ export function App() {
   const shortcut = useRef(new URLSearchParams(location.search).has("ahora"));
   // Tocar el aviso de carta (/?cartas): entra a Compañía, donde están las cartas.
   const toCartas = useRef(new URLSearchParams(location.search).has("cartas"));
+  // Panel (/?panel): cómo anda quieto, solo para quien modera.
+  const toPanel = useRef(new URLSearchParams(location.search).has("panel"));
 
   useEffect(() => { void checkModerator(session.userId).then(setModerator); }, [session.userId]);
 
@@ -140,6 +143,11 @@ export function App() {
     history.replaceState(null, "", location.pathname);
     queueMicrotask(() => { setNow(true); go("apagar"); });
   }
+  if (toPanel.current && !gated && session.isLinked && isModerator) {
+    toPanel.current = false;
+    history.replaceState(null, "", location.pathname);
+    queueMicrotask(() => go("panel"));
+  }
   if (toCartas.current && !gated && session.isLinked) {
     toCartas.current = false;
     history.replaceState(null, "", location.pathname);
@@ -172,8 +180,9 @@ export function App() {
         onHouseLight={(text) => { setLit(true); setTimeout(() => setLit(false), 2500); toast(text); try { navigator.vibrate?.(40); } catch { /* nada */ } }} />}
       {screen === "ayuda" && <Ayuda onBack={home} onPlan={() => go("plan")} />}
       {screen === "plan" && <Plan onBack={home} />}
+      {screen === "panel" && session.isLinked && <Panel onBack={home} isModerator={isModerator} inCompania={c.others.length + 1} />}
       {(screen === "terminos" || screen === "privacidad") && legal}
-      {screen === "contar" && session.isLinked && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} session={session} onLegal={(k) => go(k)} />}
+      {screen === "contar" && session.isLinked && <Contar onBack={home} onHelp={help} topics={sit.topics} where={sit.where} save={sit.save} clear={sit.clear} sharing={sharing} setSharing={changeSharing} session={session} onLegal={(k) => go(k)} onPanel={isModerator ? () => go("panel") : undefined} />}
       <Toast text={toastText} action={toastAction} onHold={(h) => {
         window.clearTimeout(toastTimer.current);
         if (!h) toastTimer.current = window.setTimeout(() => { setToastText(null); setToastAction(null); }, 4000);

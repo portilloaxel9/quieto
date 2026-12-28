@@ -37,9 +37,10 @@ export function MarkIntro({ className }: { className?: string }) {
       const ms = reduce ? 99999 : now - t0, t = ms / 1000;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      // El lienzo tiene aire alrededor de la marca (140 unidades, la marca en el medio): así la chica entra desde afuera sin cortarse.
-      const k = canvas.width / 140;
-      ctx.setTransform(k, 0, 0, k, 20 * k, 20 * k);
+      // El lienzo tiene aire de sobra alrededor de la marca (160 unidades, la marca en el medio): así la chica
+      // entra en arco desde afuera y nunca se corta contra el borde, en ninguna pantalla.
+      const k = canvas.width / 160;
+      ctx.setTransform(k, 0, 0, k, 30 * k, 30 * k);
 
       // Ya armada, respira apenas (como toda luz de quieto).
       const b = ms >= INTRO.formed && !reduce ? 1 + 0.015 * Math.sin(((ms - INTRO.formed) / 10000) * Math.PI * 2) : 1;

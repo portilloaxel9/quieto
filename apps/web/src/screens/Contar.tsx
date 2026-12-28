@@ -8,13 +8,15 @@ import type { Session } from "../lib/session";
  * "¿Qué te está pasando?" es opcional, de una lista cerrada (nunca texto libre), como mucho tres.
  * "Pienso en hacerme daño" no se guarda: lleva directo a Ayuda.
  */
-export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, setSharing, session, onLegal }: {
+export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, setSharing, session, onLegal, onPanel }: {
   onBack: () => void; onHelp: () => void;
   topics: TopicId[]; where: "account" | "device";
   save: (t: TopicId[]) => Promise<boolean>; clear: () => Promise<boolean>;
   sharing: boolean; setSharing: (v: boolean) => void;
   session: Session;
   onLegal: (k: "terminos" | "privacidad") => void;
+  /** Solo para quien modera: el panel con los números de quieto. */
+  onPanel?: () => void;
 }) {
   const share = async () => {
     const url = location.origin;
@@ -63,6 +65,7 @@ export function Contar({ onBack, onHelp, topics, where, save, clear, sharing, se
         <button className="inline-link" onClick={() => onLegal("privacidad")}>{LEGAL_LINKS.privacy}</button>
         {" · "}
         <a className="inline-link" href={SOURCE.url} target="_blank" rel="noopener noreferrer">{SOURCE.short}</a>
+        {onPanel && <>{" · "}<button className="inline-link" onClick={onPanel}>{UI.panel.open}</button></>}
       </p>
       {/* Para que llegue a alguien a quien le haga falta: solo el link y una frase, nada tuyo. */}
       <button className="link quiet-link share-btn" onClick={share}>{SHARE.button}</button>
