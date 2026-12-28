@@ -15,7 +15,8 @@ export function Soul({ variant, breathing, dim, lit }: {
   state.current = { breathing: !!breathing, dim: !!dim, lit: !!lit, home: variant === "home" };
   useEffect(() => (canvas.current ? startSoul(canvas.current, () => state.current) : undefined), []);
   return (
-    <div className={["soul", variant].filter(Boolean).join(" ")} aria-hidden="true">
+    // El alma de Inicio y la de Descansar son la misma: entre pantallas viaja de un lugar al otro, no hay dos.
+    <div className={["soul", variant].filter(Boolean).join(" ")} aria-hidden="true" style={{ viewTransitionName: "alma" } as CSSProperties}>
       <canvas ref={canvas} />
     </div>
   );

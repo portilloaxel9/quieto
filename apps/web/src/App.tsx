@@ -34,9 +34,10 @@ import { useSituation } from "./lib/useSituation";
 function morph(update: () => void) {
   const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
   if (!d.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return update();
-  document.documentElement.classList.add("vt-on");
-  const t = d.startViewTransition(() => flushSync(update));
-  void t.finished.finally(() => document.documentElement.classList.remove("vt-on"));
+  // Desde la primera transición, las pantallas ya no hacen su propio fundido: lo hace la transición.
+  // (Sacar la clase al terminar volvía a disparar el fundido: la pantalla parpadeaba.)
+  document.documentElement.classList.add("vt");
+  d.startViewTransition(() => flushSync(update));
 }
 
 export type Screen = "home" | "apagar" | "soltar" | "salas" | "compania" | "cartas" | "chats" | "avisos" | "cuenta" | "ayuda" | "contar" | "plan" | "terminos" | "privacidad" | "panel";
