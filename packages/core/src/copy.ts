@@ -167,7 +167,7 @@ export const UI = {
   ahora: { button: "Necesito bajar ahora" },
   soltar: {
     title: "Soltar", sub: "Sacarte de encima lo que te da vueltas.", placeholder: "Largalo acá…",
-    privacy: "No se guarda ni se envía. Nadie lo lee, ni nosotros.", hold: "Mantené apretado para soltarlo.", label: "Lo que te pesa",
+    privacy: "No se guarda ni se envía. Nadie lo lee, ni nosotros.", hold: "Mantené apretado y soltá el aire despacio, mientras se va.", label: "Lo que te pesa",
     look: "Mirarlo antes de soltarlo", lookHide: "Ocultar preguntas",
     felt: "¿Pesa un poco menos?", feltYes: "Un poco", feltNo: "Todavía no",
     feltYesLine: "Bien. Podés quedarte un rato, o largar otra cosa.",

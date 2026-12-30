@@ -123,6 +123,8 @@ const mix = (a: number[], b: number[], k: number) => a.map((v, i) => Math.round(
 export function drawGrains(ctx: CanvasRenderingContext2D, grains: Grain[], age: number, o: {
   size: number; alpha?: number; reduced?: boolean; wind?: number;
   reveal?: { at: number; len: number };
+  /** Si la letra de verdad se dibuja aparte (Soltar), los granos no se ven quietos: nacen cuando la letra se deshace. */
+  hideStill?: boolean;
 }) {
   const base = o.alpha ?? 0.85, wind = o.wind ?? 1;
   let alive = 0, arriving = 0;
@@ -138,6 +140,7 @@ export function drawGrains(ctx: CanvasRenderingContext2D, grains: Grain[], age: 
       a *= smooth(at, at + 0.55, age);
       if (a <= 0.003) continue;
     }
+    if (p <= 0 && o.hideStill) continue;
     if (p <= 0) {
       // Todavía es letra.
       ctx.fillStyle = `rgba(${NIEBLA.join(",")},${a.toFixed(3)})`;
@@ -162,7 +165,9 @@ export function drawGrains(ctx: CanvasRenderingContext2D, grains: Grain[], age: 
     const x = g.x + bx + wx, y = g.y + by + wy + dip;
     const light = smooth(0.04, 0.42, p);
     const fade = 1 - smooth(0.5, 0.97, p);
-    const alpha = a * fade * (1 + light * 0.25);
+    // Al nacer de una letra, el grano aparece de a poco mientras la letra se deshace (nunca hay una letra de puntitos).
+    const born = o.hideStill ? smooth(0, 0.09, p) : 1;
+    const alpha = a * fade * born * (1 + light * 0.25);
     if (alpha < 0.004) continue;
     if (p > 0.78) arriving++;
     const s = o.size * (1 - 0.45 * e);
@@ -173,4 +178,35 @@ export function drawGrains(ctx: CanvasRenderingContext2D, grains: Grain[], age: 
   }
   ctx.globalCompositeOperation = prev;
   return { alive, arriving };
+}
+
+/**
+ * Las letras de verdad, mientras la ola no las alcanza: nítidas, en Niebla. Cuando la ola llega a cada una,
+ * se deshace en un instante corto (sube apenas y se apaga) y sus granos siguen el viaje. Así se lee como
+ * arena que se desarma, no como una letra que primero se vuelve puntitos.
+ */
+export function drawLetters(ctx: CanvasRenderingContext2D, glyphs: (GlyphBox & { at: number })[], age: number, o: { reduced?: boolean; color?: number[] }) {
+  const col = (o.color ?? NIEBLA).join(",");
+  ctx.textBaseline = "alphabetic";
+  let left = 0;
+  for (const g of glyphs) {
+    // Con movimiento reducido, la letra se apaga en su lugar, en ola, un poco más despacio.
+    const len = o.reduced ? 0.7 : 0.24;
+    const k = smooth(g.at - 0.02, g.at + len, age);
+    if (k >= 1) continue;
+    left++;
+    const lift = o.reduced ? 0 : k * 1.5;
+    ctx.font = g.font;
+    ctx.fillStyle = `rgba(${col},${(1 - k).toFixed(3)})`;
+    ctx.fillText(g.ch, g.x, g.y - lift);
+  }
+  return left;
+}
+
+/** Cuándo le llega la ola a cada letra: la misma cuenta que usan los granos (izquierda a derecha, y un poco por renglón). */
+export function letterTimes(glyphs: GlyphBox[], o: { start: number; wave: number }) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const g of glyphs) { x0 = Math.min(x0, g.x); x1 = Math.max(x1, g.x); y0 = Math.min(y0, g.y); y1 = Math.max(y1, g.y); }
+  const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+  return glyphs.map((g) => ({ ...g, at: o.start + clamp(((g.x - x0) / w) * 0.85 + ((g.y - y0) / h) * 0.15) * o.wave }));
 }

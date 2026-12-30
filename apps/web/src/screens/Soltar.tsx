@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AFTER_RELEASE, AFTER_RELEASE_HELP, LOOK_QUESTIONS, UI, soltarFor, type TopicId } from "@quieto/core";
 import { Header, Icon } from "../components/ui";
-import { drawGrains, makeGrains, sampleGlyphs, type GlyphBox } from "../lib/dissolve";
+import { drawGrains, drawLetters, letterTimes, makeGrains, sampleGlyphs, type GlyphBox } from "../lib/dissolve";
+import { softWind } from "../lib/guide";
 
 /** Cuánto hay que mantener apretado, y cuánto tarda todo en irse. */
 const HOLD_MS = 1100;
@@ -98,9 +99,12 @@ export function Soltar({ onBack, onHelp, onBreathe, topics = [] }: { onBack: () 
       return { ch, x: r.left, y: r.top + asc, font };
     }).filter((g) => g.ch.trim());
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    const pts = sampleGlyphs(glyphs, { px: dpr, step: 1.15, max: 3600 });
-    const wave = Math.min(2.2, WAVE_S + glyphs.length * 0.004);
-    const grains = makeGrains(pts, { start: 0.02, wave, dur: FLIGHT_S, rise: { min: 110, max: 230, drift: 70 } });
+    // Granos más finos y más juntos: arena, no puntitos.
+    const pts = sampleGlyphs(glyphs, { px: dpr, step: 0.9, max: 5200 });
+    const wave = Math.min(2.4, WAVE_S + glyphs.length * 0.004);
+    // Los granos de cada letra salen un poquito después de que la ola la alcanza: primero la letra empieza a deshacerse.
+    const grains = makeGrains(pts, { start: 0.08, wave, dur: FLIGHT_S, rise: { min: 110, max: 230, drift: 70 } });
+    const letters = letterTimes(glyphs, { start: 0.02, wave });
 
     canvas.className = "dissolve";
     canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
@@ -111,14 +115,19 @@ export function Soltar({ onBack, onHelp, onBreathe, topics = [] }: { onBack: () 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const { alive } = drawGrains(ctx, grains, (now - t0) / 1000, { size: 1.25, alpha: 0.95, reduced, wind: 1.6 });
-      if (!alive) { finish(); return; }
+      const age = (now - t0) / 1000;
+      const left = drawLetters(ctx, letters, age, { reduced });
+      // Con movimiento reducido no hay granos: cada letra se apaga en su lugar, en ola.
+      const { alive } = reduced ? { alive: 0 } : drawGrains(ctx, grains, age, { size: 1.05, alpha: 0.95, wind: 1.6, hideStill: true });
+      if (!alive && !left) { finish(); return; }
       raf = requestAnimationFrame(frame);
     };
     frame(t0);
-    // El texto de verdad se apaga en el mismo cuadro en que aparecen los granos: no hay salto.
+    // El texto de verdad se apaga en el mismo cuadro en que el canvas lo dibuja igual, en el mismo lugar: no hay salto.
     box.style.opacity = "0";
-    return () => { cancelAnimationFrame(raf); canvas.remove(); };
+    // Un viento muy bajito acompaña la ola (sin movimiento reducido, que también pide calma de sonido).
+    const stopWind = reduced ? () => {} : softWind(wave + FLIGHT_S);
+    return () => { cancelAnimationFrame(raf); canvas.remove(); stopWind(); };
   }, [releasing]);
 
   // Soltar es un gesto: se mantiene apretado (~1 s) y lo escrito se va levantando.

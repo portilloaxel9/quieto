@@ -95,3 +95,38 @@ export function softEndBuzz() {
   if (!canVibrate) return;
   try { navigator.vibrate([40, 260, 40]); } catch { /* nada */ }
 }
+
+/**
+ * Soltar: un viento muy bajito mientras lo escrito se va. Ruido filtrado que sube despacio, pasa y se apaga
+ * en `seconds`; nada de golpes ni campanitas. Se hace con el mismo gesto de soltar, así el navegador lo deja sonar.
+ */
+export function softWind(seconds: number): () => void {
+  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return () => {};
+  try {
+    const ctx = new AC();
+    const len = Math.ceil(ctx.sampleRate * (seconds + 1));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    // Ruido marrón: grave y suave, como aire.
+    let last = 0;
+    for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; }
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.7;
+    const t = ctx.currentTime;
+    // El viento "sube" con los granos: el filtro va de grave a un poco más claro.
+    bp.frequency.setValueAtTime(260, t);
+    bp.frequency.exponentialRampToValueAtTime(900, t + seconds * 0.7);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09, t + seconds * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+    src.connect(bp).connect(g).connect(ctx.destination);
+    src.start();
+    void ctx.resume?.();
+    let closed = false;
+    const close = () => { if (closed) return; closed = true; try { src.stop(); } catch { /* nada */ } void ctx.close().catch(() => {}); };
+    const end = window.setTimeout(close, (seconds + 0.5) * 1000);
+    return () => { clearTimeout(end); if (closed) return; try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.2); } catch { /* nada */ } window.setTimeout(close, 700); };
+  } catch { return () => {}; }
+}
