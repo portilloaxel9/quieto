@@ -1,5 +1,6 @@
 /** Sonidos generados en el momento: sin archivos, sin red. Siempre entran despacio. */
 import { rainChannels } from "./rain";
+import { brownNoise, seaNoise } from "./noise";
 
 export type Sound = "lluvia" | "mar" | "marron" | "silencio";
 
@@ -22,19 +23,18 @@ export class Ambience {
     return { ctx: this.ctx, gain: this.gain! };
   }
 
-  private noise(ctx: AudioContext, kind: "brown") {
-    const len = ctx.sampleRate * 6;
-    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const d = buf.getChannelData(c);
-      let last = 0;
-      for (let i = 0; i < len; i++) {
-        const w = Math.random() * 2 - 1;
-        last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2;
-      }
-    }
+  private brown: AudioBuffer | null = null;
+  private sea: AudioBuffer | null = null;
+  private stereo(ctx: AudioContext, [l, r]: [Float32Array, Float32Array]) {
+    const buf = ctx.createBuffer(2, l.length, ctx.sampleRate);
+    buf.copyToChannel(l as Float32Array<ArrayBuffer>, 0);
+    buf.copyToChannel(r as Float32Array<ArrayBuffer>, 1);
     return buf;
   }
+  /** El mar suena igual que siempre; solo se fundió el empalme del bucle (antes saltaba cada 6 s). */
+  private seaBuffer(ctx: AudioContext) { return (this.sea ??= this.stereo(ctx, seaNoise(ctx.sampleRate))); }
+  /** Ruido marrón cálido (lib/noise.ts): sin retumbe, sin empalme, al volumen del mar. */
+  private brownBuffer(ctx: AudioContext) { return (this.brown ??= this.stereo(ctx, brownNoise(ctx.sampleRate))); }
 
   /** La lluvia se arma una sola vez: colchón lejano y gotas cercanas. */
   private rainBuffer(ctx: AudioContext) {
@@ -103,7 +103,7 @@ export class Ambience {
     gain.gain.linearRampToValueAtTime(this.volume, ctx.currentTime + 3);
 
     const src = ctx.createBufferSource();
-    src.buffer = sound === "lluvia" ? this.rainBuffer(ctx) : this.noise(ctx, "brown");
+    src.buffer = sound === "lluvia" ? this.rainBuffer(ctx) : sound === "mar" ? this.seaBuffer(ctx) : this.brownBuffer(ctx);
     src.loop = true;
     let node: AudioNode = src;
 
