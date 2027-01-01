@@ -1,8 +1,9 @@
 /** Sonidos generados en el momento: sin archivos, sin red. Siempre entran despacio. */
 import { rainChannels } from "./rain";
 import { brownNoise, seaNoise } from "./noise";
+import { campo, chapa } from "./places";
 
-export type Sound = "lluvia" | "mar" | "marron" | "silencio";
+export type Sound = "mar" | "campo" | "chapa" | "lluvia" | "marron" | "silencio";
 
 export class Ambience {
   private ctx: AudioContext | null = null;
@@ -35,6 +36,15 @@ export class Ambience {
   private seaBuffer(ctx: AudioContext) { return (this.sea ??= this.stereo(ctx, seaNoise(ctx.sampleRate))); }
   /** Ruido marrón cálido (lib/noise.ts): sin retumbe, sin empalme, al volumen del mar. */
   private brownBuffer(ctx: AudioContext) { return (this.brown ??= this.stereo(ctx, brownNoise(ctx.sampleRate))); }
+  private places: Partial<Record<"campo" | "chapa", AudioBuffer>> = {};
+  /** Los lugares de acá (lib/places.ts): se arman la primera vez que se eligen. */
+  private placeBuffer(ctx: AudioContext, p: "campo" | "chapa") {
+    if (!this.places[p]) {
+      const rain = this.rainBuffer(ctx);
+      this.places[p] = this.stereo(ctx, p === "campo" ? campo(ctx.sampleRate) : chapa(ctx.sampleRate, 24, 31, [rain.getChannelData(0), rain.getChannelData(1)]));
+    }
+    return this.places[p]!;
+  }
 
   /** La lluvia se arma una sola vez: colchón lejano y gotas cercanas. */
   private rainBuffer(ctx: AudioContext) {
@@ -103,7 +113,7 @@ export class Ambience {
     gain.gain.linearRampToValueAtTime(this.volume, ctx.currentTime + 3);
 
     const src = ctx.createBufferSource();
-    src.buffer = sound === "lluvia" ? this.rainBuffer(ctx) : sound === "mar" ? this.seaBuffer(ctx) : this.brownBuffer(ctx);
+    src.buffer = sound === "lluvia" ? this.rainBuffer(ctx) : sound === "mar" ? this.seaBuffer(ctx) : sound === "campo" || sound === "chapa" ? this.placeBuffer(ctx, sound) : this.brownBuffer(ctx);
     src.loop = true;
     let node: AudioNode = src;
 

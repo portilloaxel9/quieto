@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { UI, ANCHORS, ANCHOR_INTERVAL_MS, SLEEP_LINES, SLEEP_INTERVAL_MS, anchorsFor, type TopicId, BREATH_CUE, SESSION_END, breathAt, breathingWithLabel, syncDelaySeconds } from "@quieto/core";
 import { Header, Icon, Soul } from "../components/ui";
+import { Horizon } from "../components/Horizon";
 import { Ambience, type Sound } from "../lib/audio";
 import { canSpeak, canVibrate, hush, softEndBuzz, speak, startBreathTone, startBreathVibration } from "../lib/guide";
 
+/** Tus lugares (y los sonidos de siempre). Los de acá primero. */
 const SOUNDS: { id: Sound; label: string }[] = [
+  { id: "mar", label: "La costa" },
+  { id: "campo", label: "El campo" },
+  { id: "chapa", label: "Lluvia en chapa" },
   { id: "lluvia", label: "Lluvia" },
-  { id: "mar", label: "Mar" },
   { id: "marron", label: "Ruido marrón" },
   { id: "silencio", label: "Silencio" },
 ];
@@ -18,19 +22,26 @@ const BAJAR_MIN = 3;
 
 /** Lo último que elegiste queda en este dispositivo, para empezar con un toque la próxima vez. */
 const KEY = "quieto.apagar";
-interface Remembered { sound: Sound; minutes: number; vibe: boolean; voice: boolean; anclar: boolean }
+/** quieto se acuerda de tu lugar para cada uso: uno para la ansiedad y otro para dormir. */
+interface Remembered { sound: Sound; soundBajar: Sound; soundDormir: Sound; minutes: number; vibe: boolean; voice: boolean; anclar: boolean }
+const isSound = (x: unknown): x is Sound => SOUNDS.some((s) => s.id === x);
+/** El lugar que quedó elegido para dormir (Inicio lo nombra de noche). */
+export function sleepPlace(): Sound { return remembered().soundDormir; }
 function remembered(): Remembered {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    const sound: Sound = isSound(v.sound) ? v.sound : "mar";
     return {
-      sound: SOUNDS.some((s) => s.id === v.sound) ? v.sound : "mar",
+      sound,
+      soundBajar: isSound(v.soundBajar) ? v.soundBajar : sound,
+      soundDormir: isSound(v.soundDormir) ? v.soundDormir : sound,
       // Duración para dormir (bajar la ansiedad siempre dura 3 minutos).
       minutes: [0, 20, 30, 60].includes(v.minutes) ? v.minutes : 30,
       vibe: v.vibe === true,
       voice: v.voice === true,
       anclar: v.anclar === true,
     };
-  } catch { return { sound: "mar", minutes: 30, vibe: false, voice: false, anclar: false }; }
+  } catch { return { sound: "mar", soundBajar: "mar", soundDormir: "mar", minutes: 30, vibe: false, voice: false, anclar: false }; }
 }
 function remember(v: Remembered) {
   try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* sin guardado: no pasa nada */ }
@@ -171,11 +182,18 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false, s
 
   // Terminar: el sonido se va despacio y queda la frase de cierre.
   const stop = () => { ambience.fadeOut(3); setSound(null); setQuiet(false); setAdjust(false); setCue(SESSION_END); setEnded(true); };
-  const save = (v: Partial<Remembered>) => remember({ sound: chosen, minutes, vibe, voice, anclar, ...v });
-  /** Cambia el sonido (y si no estaba sonando, arranca). */
-  const pick = (s: Sound) => { ambience.play(s); setSound(s); setChosen(s); setEnded(false); save({ sound: s }); };
+  const places = useRef({ bajar: last.soundBajar, dormir: last.soundDormir });
+  const save = (v: Partial<Remembered>) => remember({ sound: chosen, soundBajar: places.current.bajar, soundDormir: places.current.dormir, minutes, vibe, voice, anclar, ...v });
+  /** Cambia el lugar (y si no estaba sonando, arranca). Queda guardado para el uso de ahora. */
+  const pick = (s: Sound, forUse: Use = use) => {
+    ambience.play(s); setSound(s); setChosen(s); setEnded(false);
+    places.current = { ...places.current, [forUse]: s };
+    save({ sound: s });
+  };
   const begin = (u: Use, eyesClosed = false) => {
-    setUse(u); setClosed(u === "bajar" && eyesClosed); setAdjust(false); setCue(""); setLeft(null); setNotice(null); pick(chosen);
+    setUse(u); setClosed(u === "bajar" && eyesClosed); setAdjust(false); setCue(""); setLeft(null); setNotice(null);
+    // Cada uso arranca en su lugar: el de la ansiedad o el de dormir.
+    pick(places.current[u], u);
     try { localStorage.setItem(LAST_KEY, JSON.stringify({ u, t: Date.now() })); } catch { /* nada */ }
   };
   const answer = (v: Leave) => {
@@ -201,6 +219,8 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false, s
   return (
     <section className={"view apagar" + (quiet ? " quiet" : "") + ((use === "dormir" || closed) && running ? " night" : "") + (closed && running ? " closed" : "")}>
       <Header title={A.title} subtitle={subtitle} onBack={onBack} onHelp={onHelp} />
+      {/* Tu lugar, abajo, plano y quieto, con la hora de verdad. */}
+      <Horizon place={sound ?? chosen} />
       <Soul breathing={running && mode !== "anclar"} dim={mode === "anclar"} lit={lit} delay={delay} />
       {/* La frase ocupa el lugar de las dos opciones: al arrancar, nada salta. */}
       <div className={"lead" + (mode === "anclar" ? " long" : "")}>
@@ -258,7 +278,12 @@ export function Apagar({ onBack, onHelp, lit, peers, topics = [], now = false, s
         <p className="small adjust-t">{A.sound}</p>
         <div className="ctrl sounds">
           {SOUNDS.map((s) => (
-            <button key={s.id} aria-pressed={(sound ?? chosen) === s.id} onClick={() => (running ? pick(s.id) : (setChosen(s.id), save({ sound: s.id })))}>{Icon[s.id]}{s.label}</button>
+            <button key={s.id} aria-pressed={(sound ?? chosen) === s.id} onClick={() => {
+              if (running) return pick(s.id);
+              // Sin sesión andando, el lugar elegido vale para los dos usos.
+              places.current = { bajar: s.id, dormir: s.id };
+              setChosen(s.id); save({ sound: s.id, soundBajar: s.id, soundDormir: s.id });
+            }}>{Icon[s.id]}{s.label}</button>
           ))}
         </div>
         <div className="ctrl under">

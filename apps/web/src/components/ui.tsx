@@ -101,6 +101,10 @@ export const Icon: Record<string, ReactNode> = {
   ahora: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><circle cx="12" cy="8" r="3" fill="currentColor" stroke="none" /><path d="M2.5 16.5c2.4 0 2.4-2 4.8-2s2.4 2 4.7 2 2.4-2 4.7-2 2.4 2 4.8 2" /></svg>,
   /** Tu luz: la luz con su anillo, como cuando está encendida. */
   cuenta: <svg width="20" height="20" viewBox="0 0 24 24" {...s}><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="7.6" /></svg>,
+  /** El campo: la loma y, arriba, la luna chica, sin tocarla. */
+  campo: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M2.5 18.5c3-4 6.5-5.5 9.5-5.5s6.5 1.5 9.5 5.5" /><circle cx="17" cy="6.5" r="2.2" fill="currentColor" stroke="none" /></svg>,
+  /** Lluvia en chapa: el techo a dos aguas y las gotas que caen. */
+  chapa: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M3 12.5 12 6l9 6.5" /><path d="M7 16l-.8 2M12 16l-.8 2M17 16l-.8 2" /></svg>,
   lluvia: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M7 14a4 4 0 0 1 .5-8 5 5 0 0 1 9.5 1.5A3.3 3.3 0 0 1 17 14Z" /><path d="M9 17l-1 2M13 17l-1 2M17 17l-1 2" /></svg>,
   mar: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M3 10c2 0 2-1.5 4.5-1.5S10 10 12 10s2-1.5 4.5-1.5S19 10 21 10M3 15c2 0 2-1.5 4.5-1.5S10 15 12 15s2-1.5 4.5-1.5S19 15 21 15" /></svg>,
   marron: <svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M5 10v4M9 7v10M13 9v6M17 5v14M21 10v4" /></svg>,

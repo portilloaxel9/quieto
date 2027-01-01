@@ -136,7 +136,7 @@ export const UI = {
     dormir: "Para dormir", dormirLine: "Sonido suave y frases lentas. La pantalla se apaga.",
     again: "Otros 3 minutos", againSleep: "Seguir un rato más", other: "Volver a elegir",
     adjust: "Ajustar", hideAdjust: "Listo", stop: "Terminar",
-    sound: "Sonido", volume: "Volumen", sleepLength: "Para dormir, apagar a los", noEnd: "Sin fin",
+    sound: "Tu lugar", volume: "Volumen", sleepLength: "Para dormir, apagar a los", noEnd: "Sin fin",
     anclarToggle: "Frases en vez de respirar", vibe: "Vibración", voice: "Voz",
     hint: "Si contar la respiración te incomoda, probá con frases.",
     sleepSub: "Podés bloquear el celu. El sonido sigue.", sleepHint: "Tocá la pantalla para ver los controles.",
@@ -156,6 +156,8 @@ export const UI = {
   /** Inicio según el momento: una sola sugerencia, tranquila, que nunca insiste. */
   sugerencia: {
     lateLine: "Es tarde. Si querés, te acompaño a dormir.",
+    /** De noche, si ya tenés un lugar para dormir, Inicio lo nombra. */
+    lateLinePlace: { mar: "Es tarde. Si querés, vamos a dormir con el mar.", campo: "Es tarde. Si querés, vamos al campo a dormir.", chapa: "Es tarde. Si querés, dormimos con la lluvia en la chapa." } as Record<string, string>,
     late: "Para dormir",
     againLine: "Lo último que hiciste fue respirar.",
     again: "Volver a respirar",

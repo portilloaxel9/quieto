@@ -3,7 +3,7 @@ import { TAGLINE, UI, WELCOME, momentLine, sortNotesFor, OTHERS_NOW, REPLIED_NOW
 import { Motes } from "../components/Motes";
 import { Lockup } from "../components/Logo";
 import { Icon, Soul, vtName } from "../components/ui";
-import { LAST_KEY } from "./Apagar";
+import { LAST_KEY, sleepPlace } from "./Apagar";
 import type { Screen } from "../App";
 import type { Note } from "../lib/useCompania";
 
@@ -72,7 +72,7 @@ export function Home({ go, onSuggest, lit, topics, notes = [], others = 0, repli
       </div>
       <div className="tag-pair">
         <p className="tag">{TAGLINE}</p>
-        <p className="moment" key={hour + (suggestion ?? "")}>{suggestion === "dormir" ? S.lateLine : suggestion === "bajar" ? S.againLine : returning ? S.welcomeBack : momentLine(hour)}</p>
+        <p className="moment" key={hour + (suggestion ?? "")}>{suggestion === "dormir" ? (S.lateLinePlace[sleepPlace()] ?? S.lateLine) : suggestion === "bajar" ? S.againLine : returning ? S.welcomeBack : momentLine(hour)}</p>
       </div>
       {suggestion && (
         <div className="suggest fade-in">
